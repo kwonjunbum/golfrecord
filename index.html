@@ -42,7 +42,7 @@
     color:var(--ink);
     font-size:16px;
     line-height:1.35;
-    padding-bottom:calc(100px + env(safe-area-inset-bottom));
+    padding-bottom:calc(16px + env(safe-area-inset-bottom));
   }
   button{
     font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);
@@ -255,21 +255,6 @@
   .openb{background:var(--g100);border-color:#a8d5bd;color:var(--g800);}
   .imgb{background:#f6fbf8;border-color:#b9d8c6;color:var(--g800);}
 
-  /* bottom action bar */
-  .actionbar{
-    position:fixed;left:0;right:0;bottom:0;z-index:40;
-    display:grid;grid-template-columns:1fr 1fr;gap:8px;
-    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.97);border-top:1px solid var(--line);
-    box-shadow:0 -4px 16px rgba(11,49,38,.10);
-  }
-  .abtn{
-    min-height:52px;border-radius:13px;font-size:15px;font-weight:900;letter-spacing:-.2px;
-    display:flex;align-items:center;justify-content:center;gap:6px;
-  }
-  .abtn.save{background:var(--g700);border-color:var(--g700);color:#fff;box-shadow:0 3px 0 #0b3126;}
-  .abtn.photo{background:#fff;border-color:#a8d5bd;color:var(--g800);}
-
   /* save sheet */
   .sheet-wrap{
     position:fixed;inset:0;z-index:70;opacity:0;pointer-events:none;
@@ -301,7 +286,7 @@
   .done-s{font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:4px;}
 
   .toast{
-    position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
     background:var(--g900);color:#fff;font-size:14px;font-weight:800;
     padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;
     z-index:80;max-width:86vw;text-align:center;
@@ -314,7 +299,7 @@
   @media print{
     @page{size:A4 portrait;margin:9mm 10mm;}
     html,body{background:#fff !important;padding:0 !important;margin:0 !important;}
-    .topbar,.sticky,.tab-panel,.actionbar,.toast,.sheet-wrap{display:none !important;}
+    .topbar,.sticky,.tab-panel,.toast,.sheet-wrap{display:none !important;}
     #printArea{display:block !important;color:#000;}
     #printArea .pr-brand{font-size:8pt;letter-spacing:.06em;font-weight:900;color:#3c5348;}
     #printArea .pr-title{font-size:22pt;font-weight:900;letter-spacing:-.4pt;margin-top:1.5mm;}
@@ -412,11 +397,6 @@
     </div>
   </section>
 </main>
-
-<div class="actionbar">
-  <button class="abtn save" id="btnQuickSave" type="button"><span>💾</span><span>라운드 저장</span></button>
-  <button class="abtn photo" id="btnQuickPhoto" type="button"><span>📷</span><span>사진으로 저장</span></button>
-</div>
 
 <div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
   <div class="sheet-backdrop" data-act="close"></div>
@@ -828,7 +808,7 @@
     var list = $("#savedList");
     $("#savedCount").textContent = saved.length + "개";
     if(saved.length === 0){
-      list.innerHTML = '<div class="emptystate" style="padding:18px">저장된 라운드가 없습니다.<br>아래 💾 라운드 저장을 눌러 날짜와 골프장을 넣고 저장해 보세요.</div>';
+      list.innerHTML = '<div class="emptystate" style="padding:18px">저장된 라운드가 없습니다.<br>위의 <b>이번 라운드 저장</b>에서 날짜와 골프장을 넣고 저장해 보세요.</div>';
       return;
     }
     var sorted = saved.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
@@ -1104,10 +1084,8 @@
     if(e.key === "Escape" && $("#sheetWrap").classList.contains("on")) closeSheet();
   });
 
-  $("#btnQuickSave").addEventListener("click", function(){ openSheet("form"); });
   $("#btnSavePill").addEventListener("click", function(){ openSheet("form"); });
   $("#roundMeta").addEventListener("click", function(){ openSheet("form"); });
-  $("#btnQuickPhoto").addEventListener("click", function(){ exportCardImage(round); });
   $("#btnCardPhoto").addEventListener("click", function(){ exportCardImage(round); });
   $("#btnCardPrint").addEventListener("click", function(){ printRound(round); });
 
