@@ -104,9 +104,9 @@
   .sum .v.over{color:var(--over);}
   .sum .v.under{color:var(--under);}
 
-  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px;background:var(--white);border-bottom:1px solid var(--line);}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px 8px;background:var(--white);border-bottom:1px solid var(--line);}
   .tabbtn{
-    min-height:44px;border:none;background:#eef5f0;border-radius:11px;
+    min-height:38px;border:none;background:#eef5f0;border-radius:11px;
     font-size:12.5px;font-weight:800;color:var(--ink2);letter-spacing:-.4px;white-space:nowrap;
     display:flex;align-items:center;justify-content:center;gap:3px;
   }
@@ -171,6 +171,92 @@
   .row4 .big.score{min-height:60px;font-size:22px;}
   .row3 + .row3{margin-top:8px;}
   .row5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .girgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+
+  /* ---------- GPS ---------- */
+  .gpsrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .gpsbtn{
+    width:100%;min-height:50px;font-size:13.5px;background:#f7fbf8;border-color:#bcd5c6;
+    color:var(--g800);letter-spacing:-.2px;
+  }
+  .gpsinfo{margin-top:9px;font-size:11.5px;font-weight:700;color:#6b8378;line-height:1.5;}
+  .gpsinfo.warn{
+    color:#8a5a00;background:#fdf7ea;border:1px solid #e8d5a8;border-radius:10px;padding:8px 10px;
+  }
+  .gpsdist{
+    display:flex;align-items:baseline;justify-content:center;gap:8px;
+    margin-top:9px;padding:9px 8px;background:#eef7f1;border:1px solid #cfe4d8;border-radius:12px;
+  }
+  .gpsdist .d{font-size:26px;font-weight:900;letter-spacing:-1px;color:var(--g800);font-variant-numeric:tabular-nums;}
+  .gpsdist .y{font-size:13.5px;font-weight:800;color:#3c5348;}
+  .gpsdist.none{display:block;text-align:center;background:#f6faf7;border-color:#e2eee7;color:#8aa196;font-size:12px;font-weight:700;line-height:1.5;}
+  .gpsave{width:100%;min-height:44px;margin-top:8px;font-size:13px;font-weight:900;background:#fff;color:var(--g700);border-color:#a8d5bd;}
+  .gpsave.on{background:var(--g700);border-color:var(--g700);color:#fff;}
+
+  /* ---------- putter analyze ---------- */
+  .paz-stage{
+    position:relative;width:100%;aspect-ratio:4/5;background:#08130e;border-radius:14px;overflow:hidden;
+    border:2px solid #0b3126;touch-action:none;
+  }
+  .paz-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;}
+  #pazDraw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;}
+  .paz-guide{position:absolute;inset:0;pointer-events:none;}
+  .paz-guide .gl{position:absolute;display:block;}
+  .paz-guide .g-ball{
+    left:50%;top:76%;width:32px;height:32px;margin:-16px 0 0 -16px;
+    border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45);
+  }
+  .paz-guide .g-vline{
+    left:50%;top:32%;bottom:16%;width:2px;margin-left:-1px;
+    background:linear-gradient(180deg,rgba(255,214,10,.15),rgba(255,214,10,.8));
+  }
+  .paz-guide .g-hline{left:18%;right:18%;top:66%;height:2px;background:rgba(255,255,255,.5);}
+  .paz-guide .g-head{
+    left:50%;top:24%;width:74px;height:74px;margin:-37px 0 0 -37px;
+    border:2px dashed #ffd60a;border-radius:50%;
+  }
+  .paz-badge{
+    position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;
+    background:rgba(190,30,30,.92);color:#fff;font-size:12px;font-weight:900;
+  }
+  .paz-empty{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:20px;color:#8fb3a2;font-size:13px;font-weight:700;line-height:1.6;
+  }
+  .paz-msg{
+    margin-top:9px;font-size:12px;font-weight:800;color:var(--g700);
+    background:#eef7f1;border:1px solid #cfe4d8;border-radius:10px;padding:8px 10px;line-height:1.5;
+  }
+  .paz-msg.warn{color:#8a5a00;background:#fdf7ea;border-color:#e8d5a8;}
+  .paz-speed,.paz-pen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;}
+  .paz-speed .seg,.paz-pen .seg{min-height:42px;font-size:13px;}
+  .paz-seek{width:100%;margin:10px 0 2px;accent-color:var(--g700);}
+  .paz-timerow{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#6b8378;}
+  .paz-nav{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:6px;margin-top:9px;}
+  .paz-nav .seg{min-height:46px;font-size:12.5px;padding:0 2px;}
+  .paz-colors{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;gap:6px;margin-top:8px;}
+  .pz-c{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:12.5px;font-weight:900;color:#3c5348;}
+  .pz-c.on{border-color:var(--c);color:#fff;background:var(--c);}
+  .paz-beats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px;}
+  .paz-beats .pb{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:64px;border:2px solid var(--line);border-radius:12px;background:#f7fbf8;
+    transition:transform .1s, background .1s, border-color .1s;
+  }
+  .paz-beats .pb i{font-style:normal;font-size:17px;font-weight:900;color:var(--g800);letter-spacing:-.5px;}
+  .paz-beats .pb b{font-size:10px;font-weight:800;color:#6b8378;letter-spacing:-.3px;}
+  .paz-beats .pb.on{background:var(--g700);border-color:var(--g700);transform:scale(1.04);}
+  .paz-beats .pb.on i,.paz-beats .pb.on b{color:#fff;}
+  .paz-bpmrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;font-size:12px;font-weight:800;color:#3c5348;}
+  .paz-bpmrow input{width:100%;accent-color:var(--g700);}
+  .paz-timing{margin-top:6px;font-size:11.5px;font-weight:700;color:#6b8378;}
+  .nearlist{display:grid;gap:6px;margin-top:2px;}
+  .nearitem{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    width:100%;min-height:46px;padding:8px 11px;text-align:left;
+    font-size:13.5px;font-weight:800;letter-spacing:-.2px;background:#fff;border-color:var(--line);
+  }
+  .nearitem .km{font-size:12px;font-weight:800;color:#6b8378;white-space:nowrap;}
 
   .big{min-height:60px;font-size:19px;background:#f7fbf8;border-color:#bcd5c6;}
   .big.sm{font-size:22px;min-height:58px;font-variant-numeric:tabular-nums;}
@@ -347,10 +433,11 @@
     #printArea .under{color:#0b5bbf;}
     #printArea .over{color:#b3261e;}
     #printArea .pr-sum{
-      display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin-top:5mm;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 3mm;margin-top:5mm;
       border:.6pt solid #9fb3a7;padding:3.4mm 1mm;
     }
     #printArea .pr-sum div{text-align:center;}
+    #printArea .pr-sum div.wide{grid-column:span 2;}
     #printArea .pr-sum span{display:block;font-size:7.6pt;font-weight:800;color:#3c5348;}
     #printArea .pr-sum b{display:block;font-size:14pt;font-weight:900;margin-top:.8mm;}
     #printArea .pr-sum i{display:block;font-size:7.2pt;font-style:normal;font-weight:700;color:#666;margin-top:.4mm;}
@@ -384,6 +471,7 @@
     <button class="tabbtn" data-tab="stats">통계</button>
     <button class="tabbtn" data-tab="saved">지난 기록</button>
     <button class="tabbtn" data-tab="putter">퍼터 연습</button>
+    <button class="tabbtn" data-tab="panalyze">퍼터 분석</button>
   </nav>
 </div>
 
@@ -428,6 +516,80 @@
 
   <section class="tab-panel" id="tab-putter">
     <div id="putterPanel"></div>
+  </section>
+
+  <section class="tab-panel" id="tab-panalyze">
+    <div class="card">
+      <div class="card-h"><span>📹 카메라 퍼팅 분석</span><span class="hint" id="pazModeHint">카메라 꺼짐</span></div>
+      <div class="paz-stage" id="pazStage">
+        <video id="pazVideo" playsinline muted autoplay></video>
+        <canvas id="pazDraw"></canvas>
+        <div class="paz-guide" id="pazGuide" hidden>
+          <span class="gl g-ball"></span>
+          <span class="gl g-vline"></span>
+          <span class="gl g-hline"></span>
+          <span class="gl g-head"></span>
+        </div>
+        <div class="paz-badge" id="pazBadge" hidden>● 녹화 00:00</div>
+        <div class="paz-empty" id="pazEmpty">카메라를 켜면 여기에 퍼팅 화면이 나옵니다</div>
+      </div>
+      <div class="paz-msg" id="pazMsg" hidden></div>
+      <div class="gpsrow" style="margin-top:9px">
+        <button class="gpsbtn" id="pazCamOn" type="button">📷 카메라 켜기</button>
+        <button class="gpsbtn" id="pazFlip" type="button">🔄 전·후면 전환</button>
+      </div>
+      <div class="gpsrow" style="margin-top:8px">
+        <button class="gpsbtn" id="pazGuideToggle" type="button">🧭 정렬 가이드 켜기</button>
+        <button class="gpsbtn" id="pazRec" type="button">⏺ 녹화 시작</button>
+      </div>
+      <button class="ghostbtn" id="pazCamOff" type="button" style="margin:8px 0 0">카메라 끄기</button>
+    </div>
+
+    <div class="card" id="pazPlayCard" hidden>
+      <div class="card-h"><span>🔍 분석 재생</span><span class="hint">슬로우모션으로 확인</span></div>
+      <div class="paz-speed" id="pazSpeed">
+        <button class="seg" type="button" data-speed="0.25">0.25x</button>
+        <button class="seg" type="button" data-speed="0.5">0.5x</button>
+        <button class="seg on" type="button" data-speed="1">1.0x</button>
+      </div>
+      <input type="range" id="pazSeek" class="paz-seek" min="0" max="1000" value="0">
+      <div class="paz-timerow"><span id="pazTime">0.0초</span><span id="pazDur">0.0초</span></div>
+      <div class="paz-nav">
+        <button class="seg" type="button" id="pazRestart">⏮ 처음</button>
+        <button class="seg" type="button" id="pazBack">−0.1초</button>
+        <button class="seg" type="button" id="pazPlay">▶ 재생</button>
+        <button class="seg" type="button" id="pazFwd">+0.1초</button>
+      </div>
+      <div class="card-h" style="margin:13px 0 6px"><span>궤도 선 긋기</span><span class="hint">영상 위에 그려 보세요</span></div>
+      <div class="paz-pen" id="pazPen">
+        <button class="seg on" type="button" data-pen="free">자유선</button>
+        <button class="seg" type="button" data-pen="line">직선</button>
+      </div>
+      <div class="paz-colors" id="pazColors">
+        <button class="pz-c on" type="button" data-color="red" style="--c:#e53935">빨강</button>
+        <button class="pz-c" type="button" data-color="yellow" style="--c:#f2b705">노랑</button>
+        <button class="pz-c" type="button" data-color="green" style="--c:#1fa15a">초록</button>
+        <button class="seg" type="button" id="pazClear">선 지우기</button>
+      </div>
+      <button class="ghostbtn" id="pazRetake" type="button" style="margin:8px 0 0">📷 다시 찍기</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span>🥁 퍼팅 템포 메트로놈</span><span class="hint">2:1 리듬</span></div>
+      <div class="paz-beats" id="pazBeats">
+        <span class="pb" data-i="0"><i>똑</i><b>어드레스</b></span>
+        <span class="pb" data-i="1"><i>·</i><b>백스윙</b></span>
+        <span class="pb" data-i="2"><i>딱</i><b>탑</b></span>
+        <span class="pb" data-i="3"><i>탕</i><b>임팩트</b></span>
+      </div>
+      <div class="paz-bpmrow">
+        <span>템포</span>
+        <input type="range" id="pazBpm" min="60" max="100" step="1" value="72">
+        <b id="pazBpmVal">72 BPM</b>
+      </div>
+      <div class="paz-timing" id="pazTiming">백스윙 1.67초 · 다운스윙 0.83초</div>
+      <button class="primary" id="pazTempoBtn" type="button" style="margin-top:9px">▶ 메트로놈 시작</button>
+    </div>
   </section>
 </main>
 
@@ -479,7 +641,7 @@
   }
 
   function blankHole(par){
-    return {par:par, dir:null, land:null, on2:false, on3:false, putts:null, rel:null};
+    return {par:par, dir:null, land:null, on1:false, on2:false, on3:false, on4:false, drvDist:null, putts:null, rel:null};
   }
   function newRound(){
     return {id:uid(), date:todayStr(), course:"", holes:PAR_DEFAULT.map(blankHole), updatedAt:Date.now()};
@@ -492,8 +654,11 @@
         par: (h.par===3||h.par===4||h.par===5) ? h.par : defPar,
         dir: (h.dir==="left"||h.dir==="center"||h.dir==="right") ? h.dir : null,
         land: (h.land==="fairway"||h.land==="rough"||h.land==="other") ? h.land : null,
+        on1: !!h.on1,
         on2: !!h.on2,
         on3: !!h.on3,
+        on4: !!h.on4,
+        drvDist: (typeof h.drvDist==="number" && h.drvDist>0 && h.drvDist<=500) ? Math.round(h.drvDist) : null,
         putts: (typeof h.putts==="number" && h.putts>=0 && h.putts<=10) ? h.putts : null,
         rel: (typeof h.rel==="number" && h.rel>=-4 && h.rel<=10) ? h.rel : null
       };
@@ -519,6 +684,176 @@
       localStorage.setItem(K_CUR, JSON.stringify(round));
       localStorage.setItem(K_SAVED, JSON.stringify(saved));
     }catch(e){ toast("저장 공간을 쓸 수 없습니다"); }
+  }
+
+  /* =========================================================
+     GPS — 드라이버 비거리 측정 · 주변 골프장 검색
+     ========================================================= */
+  var K_GPS = "golfTracker.gps.v1";
+  var gpsMarks = loadJSON(K_GPS, {});
+  if(!gpsMarks || typeof gpsMarks !== "object") gpsMarks = {};
+  var gpsMsg = "";   // 진행 상황 안내
+  var gpsErr = "";   // 오류 안내
+
+  function gpsKey(){ return round.id + ":" + cur; }
+  function getMark(){
+    var m = gpsMarks[gpsKey()];
+    return (m && typeof m === "object") ? m : {};
+  }
+  function persistGps(){
+    try{ localStorage.setItem(K_GPS, JSON.stringify(gpsMarks)); }catch(e){}
+  }
+  function gpsErrorText(err){
+    if(!window.isSecureContext){
+      return "GPS는 보안 연결(https)에서만 쓸 수 있습니다. 주소가 https로 시작하는지 확인해 주세요.";
+    }
+    var code = err ? err.code : 0;
+    if(code === 1) return "위치 권한이 거부되어 있습니다. 브라우저 주소창의 설정에서 이 사이트의 ‘위치’ 접근을 허용으로 바꾼 뒤 다시 눌러 주세요.";
+    if(code === 2) return "위치를 확인하지 못했습니다. 하늘이 잘 보이는 야외에서 잠시 뒤 다시 눌러 주세요.";
+    if(code === 3) return "위치 확인이 시간 안에 끝나지 않았습니다. 잠시 뒤 다시 눌러 주세요.";
+    if(!navigator.geolocation) return "이 브라우저는 위치 기능을 지원하지 않습니다.";
+    return "위치를 가져오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+  }
+  function gpsGet(){
+    return new Promise(function(resolve, reject){
+      if(!navigator.geolocation){ reject({code:0}); return; }
+      navigator.geolocation.getCurrentPosition(
+        function(pos){ resolve(pos); },
+        function(err){ reject(err); },
+        {enableHighAccuracy:true, timeout:10000, maximumAge:0}
+      );
+    });
+  }
+  function haversineM(a, b){
+    var R = 6371000, rad = Math.PI/180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var s1 = Math.sin(dLat/2), s2 = Math.sin(dLng/2);
+    var q = s1*s1 + Math.cos(a.lat*rad) * Math.cos(b.lat*rad) * s2*s2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(q)));
+  }
+  function mToYd(m){ return m * 1.0936133; }
+
+  function handleGpsAct(act, h){
+    if(act === "gpsClear"){
+      delete gpsMarks[gpsKey()];
+      persistGps();
+      gpsMsg = ""; gpsErr = "";
+      return;
+    }
+    if(act === "gpsSave"){
+      var m0 = getMark();
+      if(m0.s && m0.e){
+        h.drvDist = Math.round(haversineM(m0.s, m0.e));
+        round.updatedAt = Date.now();
+        persist();
+        toast("이 홀에 드라이버 " + h.drvDist + "m를 저장했습니다");
+      }
+      return;
+    }
+    var kind = (act === "gpsStart") ? "s" : "e";
+    gpsMsg = "📍 위치를 확인하는 중…"; gpsErr = "";
+    renderHole();
+    gpsGet().then(function(pos){
+      var m = getMark();
+      m[kind] = {lat:pos.coords.latitude, lng:pos.coords.longitude,
+                 acc:pos.coords.accuracy, ts:Date.now()};
+      gpsMarks[gpsKey()] = m;
+      persistGps();
+      gpsMsg = (kind === "s" ? "출발점" : "도착점") + "을 찍었습니다 · 정확도 ±" +
+               Math.round(pos.coords.accuracy) + "m";
+      gpsErr = "";
+      renderHole();
+    }).catch(function(err){
+      gpsMsg = "";
+      gpsErr = gpsErrorText(err);
+      renderHole();
+    });
+  }
+
+  function parseOverpass(data, lat, lng){
+    var els = (data && data.elements) || [];
+    var home = {lat:lat, lng:lng};
+    var out = [], seen = {};
+    els.forEach(function(el){
+      var tg = el.tags || {};
+      var nm = tg["name:ko"] || tg.name || tg["name:en"] || "";
+      if(!nm) return;
+      var la = (typeof el.lat === "number") ? el.lat : (el.center && el.center.lat);
+      var ln = (typeof el.lon === "number") ? el.lon : (el.center && el.center.lon);
+      if(typeof la !== "number" || typeof ln !== "number") return;
+      var key = String(nm).replace(/\s+/g, "").toLowerCase();
+      if(seen[key]) return;
+      seen[key] = 1;
+      out.push({name: nm, km: haversineM(home, {lat:la, lng:ln}) / 1000});
+    });
+    out.sort(function(a,b){ return a.km - b.km; });
+    return out;
+  }
+
+  function fetchNearbyCourses(lat, lng){
+    var q = '[out:json][timeout:20];' +
+      '(node["leisure"="golf_course"](around:15000,'+lat+','+lng+');' +
+      'way["leisure"="golf_course"](around:15000,'+lat+','+lng+');' +
+      'relation["leisure"="golf_course"](around:15000,'+lat+','+lng+'););' +
+      'out center tags;';
+    var body = "data=" + encodeURIComponent(q);
+    var hosts = ["https://overpass-api.de/api/interpreter",
+                 "https://overpass.kumi.systems/api/interpreter"];
+    function attempt(i){
+      if(i >= hosts.length) return Promise.reject(new Error("network"));
+      return fetch(hosts[i], {
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:body
+      }).then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function(data){
+        return parseOverpass(data, lat, lng);
+      }).catch(function(){ return attempt(i + 1); });
+    }
+    return attempt(0);
+  }
+
+  function findNearbyCourses(){
+    var listEl = $("#shNearbyList");
+    if(!listEl) return;
+    listEl.innerHTML = '<div class="gpsinfo">📍 위치를 확인하는 중…</div>';
+    gpsGet().then(function(pos){
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      listEl.innerHTML = '<div class="gpsinfo">📡 반경 15km의 골프장을 찾는 중…</div>';
+      return fetchNearbyCourses(lat, lng).then(function(items){
+        if(!items.length){
+          listEl.innerHTML = '<div class="gpsinfo">반경 15km 안에서 골프장을 찾지 못했습니다. 이름을 직접 입력해 주세요.</div>';
+          return;
+        }
+        listEl.innerHTML = items.slice(0,5).map(function(it){
+          return '<button class="nearitem" type="button" data-course="'+escapeHtml(it.name)+'">' +
+                   '<span>'+escapeHtml(it.name)+'</span>' +
+                   '<span class="km">'+it.km.toFixed(1)+'km</span>' +
+                 '</button>';
+        }).join("") +
+        '<div class="gpsinfo">이름을 누르면 골프장 칸에 들어갑니다.</div>';
+      });
+    }).catch(function(err){
+      if(err && typeof err.code === "number"){
+        listEl.innerHTML = '<div class="gpsinfo warn">'+escapeHtml(gpsErrorText(err))+'</div>';
+      } else {
+        listEl.innerHTML = '<div class="gpsinfo warn">주변 골프장 목록을 불러오지 못했습니다(네트워크). 골프장 이름은 직접 입력할 수 있습니다.</div>';
+      }
+    });
+  }
+
+  function pickNearbyCourse(name){
+    var cEl = $("#shCourse");
+    if(cEl) cEl.value = name;
+    round.course = name;
+    round.updatedAt = Date.now();
+    persist();
+    renderSummary();
+    var listEl = $("#shNearbyList");
+    if(listEl) listEl.innerHTML = '<div class="gpsinfo">📌 ‘' + escapeHtml(name) + '’을 골프장 칸에 넣었습니다.</div>';
+    toast("골프장을 넣었습니다 · 저장하기를 눌러 주세요");
   }
 
   var round = normalize(loadJSON(K_CUR, null));
@@ -594,6 +929,30 @@
       return '<button class="seg'+(h.par===p?' on':'')+'" data-act="par" data-v="'+p+'">Par '+p+'</button>';
     }).join("");
 
+    var gm = getMark(), gpsInner;
+    var gpsDist = (gm.s && gm.e) ? haversineM(gm.s, gm.e) : null;
+    var gpsSaved = (typeof h.drvDist === "number") ? h.drvDist : null;
+    if(gpsDist !== null){
+      gpsInner =
+        '<div class="gpsdist"><span class="d">'+Math.round(gpsDist)+'m</span>'+
+          '<span class="y">('+Math.round(mToYd(gpsDist))+'yd)</span></div>'+
+        '<div class="gpsinfo">출발점 ±'+Math.round(gm.s.acc||0)+'m · 도착점 ±'+Math.round(gm.e.acc||0)+'m'+
+          ' · 두 지점 오차 약 ±'+Math.round((gm.s.acc||0)+(gm.e.acc||0))+'m</div>'+
+        '<button class="gpsave'+(gpsSaved?' on':'')+'" data-act="gpsSave">'+
+          (gpsSaved ? '✓ 이 홀에 '+gpsSaved+'m 저장됨' : '💾 이 홀에 '+Math.round(gpsDist)+'m 저장')+
+        '</button>';
+    } else if(gm.s || gm.e){
+      gpsInner =
+        '<div class="gpsdist none">'+(gm.s ? '출발점' : '도착점')+'만 찍혔습니다 · '+
+          (gm.s ? '공 위치에서 🏁 도착점 찍기' : '티샷 지점에서 📍 출발점 찍기')+'를 눌러 주세요</div>';
+    } else {
+      gpsInner =
+        '<div class="gpsdist none">'+(gpsSaved ? '이 홀 저장값 '+gpsSaved+'m ('+Math.round(mToYd(gpsSaved))+'yd) · ' : '')+
+          '출발점과 도착점을 찍으면 비거리가 계산됩니다</div>';
+    }
+    if(gpsMsg) gpsInner += '<div class="gpsinfo">'+escapeHtml(gpsMsg)+'</div>';
+    if(gpsErr) gpsInner += '<div class="gpsinfo warn">'+escapeHtml(gpsErr)+'</div>';
+
     $("#holePanel").innerHTML =
       '<div class="chips">'+chips+'</div>'+
       '<div class="holenav">'+
@@ -620,10 +979,23 @@
       '</div>'+
 
       '<div class="card">'+
+        '<div class="card-h"><span>📍 GPS 드라이버 비거리</span>'+
+          '<span class="hint">'+(gpsSaved ? '이 홀 '+gpsSaved+'m 저장됨' : '티샷 → 공 위치')+'</span></div>'+
+        '<div class="gpsrow">'+
+          '<button class="gpsbtn" data-act="gpsStart">'+(gm.s?'📍 출발점 다시':'📍 출발점 찍기')+'</button>'+
+          '<button class="gpsbtn" data-act="gpsEnd">'+(gm.e?'🏁 도착점 다시':'🏁 도착점 찍기')+'</button>'+
+        '</div>'+
+        gpsInner+
+        '<button class="ghostbtn" style="margin:9px 0 0" data-act="gpsClear">초기화</button>'+
+      '</div>'+
+
+      '<div class="card">'+
         '<div class="card-h"><span>온그린</span><span class="hint">성공한 샷을 눌러 체크</span></div>'+
-        '<div class="row2">'+
+        '<div class="girgrid">'+
+          '<button class="toggle'+(h.on1?' on':'')+'" data-act="on1">'+(h.on1?'✓ ':'')+'1온 성공</button>'+
           '<button class="toggle'+(h.on2?' on':'')+'" data-act="on2">'+(h.on2?'✓ ':'')+'2온 성공</button>'+
           '<button class="toggle'+(h.on3?' on':'')+'" data-act="on3">'+(h.on3?'✓ ':'')+'3온 성공</button>'+
+          '<button class="toggle'+(h.on4?' on':'')+'" data-act="on4">'+(h.on4?'✓ ':'')+'4온 성공</button>'+
         '</div>'+
       '</div>'+
 
@@ -665,8 +1037,10 @@
     else if(act==="par"){ h.par = parseInt(v,10); }
     else if(act==="dir"){ h.dir = (h.dir===v) ? null : v; }
     else if(act==="land"){ h.land = (h.land===v) ? null : v; }
-    else if(act==="on2"){ h.on2 = !h.on2; }
-    else if(act==="on3"){ h.on3 = !h.on3; }
+    else if(act==="on1"||act==="on2"||act==="on3"||act==="on4"){ h[act] = !h[act]; }
+    else if(act==="gpsStart"||act==="gpsEnd"||act==="gpsClear"||act==="gpsSave"){
+      handleGpsAct(act, h); renderHole(); window.scrollTo(0, scrollY); return;
+    }
     else if(act==="putts"){ var n = parseInt(v,10); h.putts = (h.putts===n) ? null : n; }
     else if(act==="rel"){ var m = parseInt(v,10); h.rel = (h.rel===m) ? null : m; }
     else if(act==="relStep"){
@@ -754,20 +1128,29 @@
     var t = totals(r);
     var dir = {left:0, center:0, right:0}, dirN = 0;
     var land = {fairway:0, rough:0, other:0}, landN = 0;
-    var puttSum = 0, puttN = 0, on2 = 0, on3 = 0, played = 0;
+    var puttSum = 0, puttN = 0, on1 = 0, on2 = 0, on3 = 0, on4 = 0, onAny = 0, played = 0;
     r.holes.forEach(function(h){
       if(h.dir){ dir[h.dir]++; dirN++; }
       if(h.land){ land[h.land]++; landN++; }
       if(h.putts!==null){ puttSum += h.putts; puttN++; }
-      if(h.rel!==null){ played++; if(h.on2) on2++; if(h.on3) on3++; }
+      if(h.rel!==null){
+        played++;
+        if(h.on1) on1++;
+        if(h.on2) on2++;
+        if(h.on3) on3++;
+        if(h.on4) on4++;
+        if(h.on1 || h.on2 || h.on3 || h.on4) onAny++;
+      }
     });
     var pct = function(n, total){ return total ? Math.round(n/total*100) : 0; };
     var dL = pct(dir.left, dirN), dR = pct(dir.right, dirN), dC = dirN ? (100 - dL - dR) : 0;
     return {
       t: t, dir: dir, dirN: dirN, land: land, landN: landN,
-      puttSum: puttSum, puttN: puttN, on2: on2, on3: on3, played: played,
+      puttSum: puttSum, puttN: puttN, on1: on1, on2: on2, on3: on3, on4: on4,
+      onAny: onAny, played: played,
       fwPct: pct(land.fairway, landN),
-      on2Pct: pct(on2, played), on3Pct: pct(on3, played),
+      on1Pct: pct(on1, played), on2Pct: pct(on2, played),
+      on3Pct: pct(on3, played), on4Pct: pct(on4, played),
       avgPutt: puttN ? (puttSum/puttN) : 0,
       dL: dL, dC: dC, dR: dR
     };
@@ -777,14 +1160,14 @@
     var t = totals(round);
     var st = computeStats(round);
     var dir = st.dir, dirN = st.dirN, land = st.land, landN = st.landN;
-    var puttSum = st.puttSum, puttN = st.puttN, on2 = st.on2, on3 = st.on3, played = st.played;
+    var puttSum = st.puttSum, puttN = st.puttN, on1 = st.on1, on2 = st.on2, on3 = st.on3, on4 = st.on4, played = st.played;
 
     if(played===0 && dirN===0 && landN===0 && puttN===0){
       $("#statsBody").innerHTML = '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
       return;
     }
 
-    var fwPct = st.fwPct, on2Pct = st.on2Pct, on3Pct = st.on3Pct, avgPutt = st.avgPutt;
+    var fwPct = st.fwPct, on1Pct = st.on1Pct, on2Pct = st.on2Pct, on3Pct = st.on3Pct, on4Pct = st.on4Pct, avgPutt = st.avgPutt;
     var dL = st.dL, dC = st.dC, dR = st.dR;
 
     $("#statsBody").innerHTML =
@@ -793,10 +1176,14 @@
           '<div class="sub">'+(land.fairway+land.rough+land.other)+'홀 중 '+land.fairway+'홀 안착</div></div>'+
         '<div class="statbox"><div class="k">평균 퍼트</div><div class="v">'+avgPutt.toFixed(1)+'<small>개</small></div>'+
           '<div class="sub">퍼트 기록 '+puttN+'홀 · 합계 '+puttSum+'</div></div>'+
+        '<div class="statbox"><div class="k">1온 성공률</div><div class="v">'+on1Pct+'<small>%</small></div>'+
+          '<div class="sub">완료 '+played+'홀 중 '+on1+'홀</div></div>'+
         '<div class="statbox"><div class="k">2온 성공률</div><div class="v">'+on2Pct+'<small>%</small></div>'+
           '<div class="sub">완료 '+played+'홀 중 '+on2+'홀</div></div>'+
         '<div class="statbox"><div class="k">3온 성공률</div><div class="v">'+on3Pct+'<small>%</small></div>'+
           '<div class="sub">완료 '+played+'홀 중 '+on3+'홀</div></div>'+
+        '<div class="statbox"><div class="k">4온 성공률</div><div class="v">'+on4Pct+'<small>%</small></div>'+
+          '<div class="sub">완료 '+played+'홀 중 '+on4+'홀</div></div>'+
       '</div>'+
 
       '<div class="barbox">'+
@@ -1048,6 +1435,8 @@
     b.innerHTML =
       '<label class="field"><span>날짜</span><input type="date" id="shDate" value="'+(round.date||todayStr())+'"></label>'+
       '<label class="field"><span>골프장</span><input type="text" id="shCourse" list="courseList" placeholder="예: 안성H, 동탄" autocomplete="off" value="'+escapeHtml(round.course||"")+'"></label>'+
+      '<button class="gpsbtn" id="shNearby" type="button" style="margin-bottom:10px">📍 내 주변 골프장 찾기</button>'+
+      '<div class="nearlist" id="shNearbyList"></div>'+
       '<datalist id="courseList">'+courseOptions()+'</datalist>'+
       '<button class="primary" id="shSave" type="button">💾 저장하기</button>'+
       '<div class="row2 g8" style="margin-top:8px">'+
@@ -1085,6 +1474,8 @@
   $("#sheetBody").addEventListener("click", function(e){
     var b = e.target.closest("button");
     if(!b) return;
+    if(b.hasAttribute("data-course")){ pickNearbyCourse(b.getAttribute("data-course")); return; }
+    if(b.id === "shNearby"){ findNearbyCourses(); return; }
     if(b.id === "shSave"){
       var cEl = $("#shCourse"), dEl = $("#shDate");
       if(!cEl.value.trim()){
@@ -1163,12 +1554,16 @@
     var x0 = CARD_PAD, CW = CARD_W - CARD_PAD*2;
     var labelW = 40, holeW = 48, totW = CW - labelW - holeW*9;
     var i, h;
-    var parSum = 0, relSum = 0, strokes = 0, sDone = 0, pSum = 0, fw = 0, landN = 0, o2 = 0, o3 = 0;
+    var parSum = 0, relSum = 0, strokes = 0, sDone = 0, pSum = 0, fw = 0, landN = 0, o1 = 0, o2 = 0, o3 = 0, o4 = 0, oAny = 0;
 
     for(i=from;i<to;i++){
       h = r.holes[i];
       parSum += h.par;
-      if(h.rel!==null){ relSum += h.rel; strokes += h.par + h.rel; sDone++; if(h.on2) o2++; if(h.on3) o3++; }
+      if(h.rel!==null){
+        relSum += h.rel; strokes += h.par + h.rel; sDone++;
+        if(h.on1) o1++; if(h.on2) o2++; if(h.on3) o3++; if(h.on4) o4++;
+        if(h.on1 || h.on2 || h.on3 || h.on4) oAny++;
+      }
       if(h.putts!==null){ pSum += h.putts; }
       if(h.land){ landN++; if(h.land==="fairway") fw++; }
     }
@@ -1284,17 +1679,19 @@
     // 온그린
     rowLabel("온그린", y, CARD_ROW.on);
     for(i=from;i<to;i++){
-      var ho = r.holes[i], ox = holeX(i), onTxt, onCol;
-      if(ho.on2 && ho.on3){ onTxt = "2·3"; onCol = "#14603f"; }
-      else if(ho.on2){ onTxt = "2"; onCol = "#14603f"; }
-      else if(ho.on3){ onTxt = "3"; onCol = "#14603f"; }
+      var ho = r.holes[i], ox = holeX(i), onTxt, onCol, onHits = [];
+      if(ho.on1) onHits.push("1");
+      if(ho.on2) onHits.push("2");
+      if(ho.on3) onHits.push("3");
+      if(ho.on4) onHits.push("4");
+      if(onHits.length){ onTxt = onHits.join("·"); onCol = "#14603f"; }
       else if(ho.rel !== null){ onTxt = "–"; onCol = "#b9c8bf"; }
       else { onTxt = "·"; onCol = "#c3d1c9"; }
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = cardFont(ho.on2||ho.on3 ? 900 : 700, 11); ctx.fillStyle = onCol;
+      ctx.font = cardFont(onHits.length ? 900 : 700, onHits.length > 2 ? 9.5 : 11); ctx.fillStyle = onCol;
       ctx.fillText(onTxt, ox, y + CARD_ROW.on/2);
     }
-    totCell(sDone ? o2 + "/" + sDone : "·", sDone ? "2온" : null, y, CARD_ROW.on, sDone ? "#14603f" : "#b9c8bf");
+    totCell(sDone ? oAny + "/" + sDone : "·", sDone ? "성공" : null, y, CARD_ROW.on, sDone ? "#14603f" : "#b9c8bf");
     y += CARD_ROW.on; hline(ctx, x0, y, CW);
 
     // 퍼트
@@ -1333,19 +1730,21 @@
 
     var cells = [
       {k:"페어웨이 안착률", v: st.landN ? st.fwPct + "%" : "-", s: st.land.fairway + "/" + st.landN + "홀"},
+      {k:"1온 성공률", v: st.played ? st.on1Pct + "%" : "-", s: st.on1 + "/" + st.played + "홀"},
       {k:"2온 성공률", v: st.played ? st.on2Pct + "%" : "-", s: st.on2 + "/" + st.played + "홀"},
       {k:"3온 성공률", v: st.played ? st.on3Pct + "%" : "-", s: st.on3 + "/" + st.played + "홀"},
+      {k:"4온 성공률", v: st.played ? st.on4Pct + "%" : "-", s: st.on4 + "/" + st.played + "홀"},
       {k:"평균 퍼트", v: st.puttN ? st.avgPutt.toFixed(1) : "-", s: "합계 " + st.puttSum}
     ];
-    var cw = (CW - 28 - 3*8) / 4, cy = y0 + 30, ch = 52;
+    var cw = (CW - 28 - 5*8) / 6, cy = y0 + 30, ch = 52;
     cells.forEach(function(c, i){
       var cx = x0 + 14 + (cw + 8) * i;
       ctx.fillStyle = "#f6faf7";
       rr(ctx, cx, cy, cw, ch, 9); ctx.fill();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = cardFont(800, 8.6); ctx.fillStyle = "#5d7a6c";
-      ctx.fillText(fit(ctx, c.k, cw - 8), cx + cw/2, cy + 13);
-      ctx.font = cardFont(900, 18); ctx.fillStyle = "#0f3d2e";
+      ctx.font = cardFont(800, 8.2); ctx.fillStyle = "#5d7a6c";
+      ctx.fillText(fit(ctx, c.k, cw - 6), cx + cw/2, cy + 13);
+      ctx.font = cardFont(900, 17); ctx.fillStyle = "#0f3d2e";
       ctx.fillText(c.v, cx + cw/2, cy + 30);
       ctx.font = cardFont(700, 7.8); ctx.fillStyle = "#8aa196";
       ctx.fillText(c.s, cx + cw/2, cy + 44);
@@ -1517,13 +1916,17 @@
      ========================================================= */
   function prTable(r, from, to){
     var i, h;
-    var sDone = 0, relSum = 0, strokes = 0, parSum = 0, pSum = 0, pDone = 0, fw = 0, landN = 0, o2 = 0, o3 = 0;
+    var sDone = 0, relSum = 0, strokes = 0, parSum = 0, pSum = 0, pDone = 0, fw = 0, landN = 0, o1 = 0, o2 = 0, o3 = 0, o4 = 0, oAny = 0;
     var holes = "", par = "", sc = "", drv = "", ong = "", put = "";
 
     for(i=from;i<to;i++){
       h = r.holes[i];
       parSum += h.par;
-      if(h.rel!==null){ relSum += h.rel; strokes += h.par + h.rel; sDone++; if(h.on2) o2++; if(h.on3) o3++; }
+      if(h.rel!==null){
+        relSum += h.rel; strokes += h.par + h.rel; sDone++;
+        if(h.on1) o1++; if(h.on2) o2++; if(h.on3) o3++; if(h.on4) o4++;
+        if(h.on1 || h.on2 || h.on3 || h.on4) oAny++;
+      }
       if(h.putts!==null){ pSum += h.putts; pDone++; }
       if(h.land){ landN++; if(h.land==="fairway") fw++; }
 
@@ -1537,8 +1940,13 @@
                 (h.dir ? '<div>' + DIR_KO[h.dir] + '</div>' : '') +
                 (h.land ? '<div class="sm">' + LAND_KO[h.land] + '</div>' : '')) +
             '</td>';
-      ong += '<td class="' + (h.on2||h.on3 ? 'ok' : '') + '">' +
-              (h.on2 && h.on3 ? "2·3" : (h.on2 ? "2" : (h.on3 ? "3" : (h.rel!==null ? "–" : "·")))) +
+      var onHits = [];
+      if(h.on1) onHits.push("1");
+      if(h.on2) onHits.push("2");
+      if(h.on3) onHits.push("3");
+      if(h.on4) onHits.push("4");
+      ong += '<td class="' + (onHits.length ? 'ok' : '') + '">' +
+              (onHits.length ? onHits.join("·") : (h.rel!==null ? "–" : "·")) +
             '</td>';
       put += '<td>' + (h.putts===null ? "·" : h.putts) + '</td>';
     }
@@ -1549,7 +1957,7 @@
             (sDone ? fmtRel(relSum) + '<div class="sm">' + strokes + '타</div>' : "·") +
           '</td>';
     drv += '<td class="tot">' + (landN ? fw + '/' + landN : "·") + '</td>';
-    ong += '<td class="tot">' + (sDone ? o2 + '/' + sDone : "·") + '</td>';
+    ong += '<td class="tot">' + (sDone ? oAny + '/' + sDone : "·") + '</td>';
     put += '<td class="tot">' + (pDone ? pSum : "·") + '</td>';
 
     return '<table class="pr-tb">'+
@@ -1575,13 +1983,15 @@
       prTable(r, 0, 9) + prTable(r, 9, 18) +
       '<div class="pr-sum">'+
         '<div><span>페어웨이 안착률</span><b>'+(st.landN ? st.fwPct+"%" : "-")+'</b><i>'+st.land.fairway+'/'+st.landN+'홀</i></div>'+
+        '<div><span>1온 성공률</span><b>'+(st.played ? st.on1Pct+"%" : "-")+'</b><i>'+st.on1+'/'+st.played+'홀</i></div>'+
         '<div><span>2온 성공률</span><b>'+(st.played ? st.on2Pct+"%" : "-")+'</b><i>'+st.on2+'/'+st.played+'홀</i></div>'+
         '<div><span>3온 성공률</span><b>'+(st.played ? st.on3Pct+"%" : "-")+'</b><i>'+st.on3+'/'+st.played+'홀</i></div>'+
+        '<div><span>4온 성공률</span><b>'+(st.played ? st.on4Pct+"%" : "-")+'</b><i>'+st.on4+'/'+st.played+'홀</i></div>'+
         '<div><span>평균 퍼트</span><b>'+(st.puttN ? st.avgPutt.toFixed(1) : "-")+'</b><i>합계 '+st.puttSum+'</i></div>'+
-        '<div><span>드라이버 왼/중/오</span><b style="font-size:9.5pt">'+
+        '<div class="wide"><span>드라이버 왼/중/오</span><b style="font-size:9.5pt">'+
           (st.dirN ? st.dL+" · "+st.dC+" · "+st.dR+"%" : "-")+'</b><i>기록 '+st.dirN+'홀</i></div>'+
       '</div>'+
-      '<div class="pr-foot"><span class="lg">표기 · FW 페어웨이 / 러프 / 기타(OB·해저드) · 온그린 2·3온 성공 · 스코어는 파 대비(+/−)</span>'+
+      '<div class="pr-foot"><span class="lg">표기 · FW 페어웨이 / 러프 / 기타(OB·해저드) · 온그린 1~4온 성공 · 스코어는 파 대비(+/−)</span>'+
         '<span>골프 라운드 기록 · '+fmtDate(todayStr())+' 생성</span></div>';
     $("#printArea").innerHTML = html;
     return html;
@@ -1819,8 +2229,502 @@
     renderPutter();
   });
 
+
+  /* =========================================================
+     putter 분석 — 카메라 녹화 · 슬로우모션 분석 · 궤도 그리기 · 템포
+     ========================================================= */
+  var PAZ_COLOR = {red:"#e53935", yellow:"#f2b705", green:"#1fa15a"};
+  var paz = {
+    mode:"off", stream:null, facing:"environment", guide:false,
+    rec:null, chunks:[], recStart:0, recTimer:null,
+    blobUrl:null, duration:0, speed:1,
+    pen:"free", color:"red", strokes:[], drawing:null,
+    tempo:{on:false, bpm:72, ctx:null, next:0, step:0, timer:null}
+  };
+
+  function pazMsg(txt, warn){
+    var el = $("#pazMsg");
+    if(!el) return;
+    if(!txt){ el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = txt;
+    el.className = "paz-msg" + (warn ? " warn" : "");
+  }
+  function pazRecording(){ return !!(paz.rec && paz.rec.state === "recording"); }
+
+  function pazRefresh(){
+    var live = (paz.mode === "live"), play = (paz.mode === "playback");
+    var isEmpty = $("#pazEmpty"), guide = $("#pazGuide"), badge = $("#pazBadge");
+    if(isEmpty) isEmpty.hidden = !!(live || play);
+    if(guide) guide.hidden = !(live && paz.guide);
+    if(badge) badge.hidden = !pazRecording();
+    var pc = $("#pazPlayCard"); if(pc) pc.hidden = !play;
+    var recB = $("#pazRec");
+    if(recB){
+      recB.textContent = pazRecording() ? "⏹ 녹화 정지" : "⏺ 녹화 시작";
+      recB.classList.toggle("on", pazRecording());
+    }
+    var hint = $("#pazModeHint");
+    if(hint) hint.textContent = live ? (paz.facing === "environment" ? "후면 카메라" : "전면 카메라")
+                                     : (play ? "분석 재생" : "카메라 꺼짐");
+    var gb = $("#pazGuideToggle");
+    if(gb){
+      gb.textContent = paz.guide ? "🧭 정렬 가이드 끄기" : "🧭 정렬 가이드 켜기";
+      gb.classList.toggle("on", paz.guide);
+    }
+    var on = $("#pazCamOn"), off = $("#pazCamOff");
+    if(on) on.disabled = live;
+    if(off) off.disabled = !live;
+    var cv = $("#pazDraw");
+    if(cv) cv.style.pointerEvents = play ? "auto" : "none";
+    var tb = $("#pazTempoBtn");
+    if(tb) tb.textContent = paz.tempo.on ? "⏹ 메트로놈 정지" : "▶ 메트로놈 시작";
+    pazTempoText();
+    if(play) pazPlayUpdate();
+  }
+
+  /* ---------- camera ---------- */
+  function pazCamError(err){
+    if(!window.isSecureContext){
+      return "카메라는 보안 연결(https)에서만 켜집니다. 주소가 https로 시작하는지 확인해 주세요.";
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      return "이 브라우저는 카메라 기능을 지원하지 않습니다. 휴대폰의 Chrome·Safari 최신 버전에서 열어 주세요.";
+    }
+    var n = (err && err.name) ? err.name : "";
+    if(n === "NotAllowedError" || n === "SecurityError"){
+      return "카메라 권한이 거부되어 있습니다. 주소창의 자물쇠(설정)에서 이 사이트의 ‘카메라’를 허용으로 바꾼 뒤 다시 눌러 주세요.";
+    }
+    if(n === "NotFoundError" || n === "DevicesNotFoundError") return "이 기기에서 카메라를 찾지 못했습니다.";
+    if(n === "NotReadableError" || n === "TrackStartError") return "다른 앱이 카메라를 쓰고 있는 것 같습니다. 그 앱을 닫고 다시 시도해 주세요.";
+    if(n === "OverconstrainedError") return "선택한 카메라를 열 수 없습니다. 전·후면 전환을 눌러 다시 시도해 주세요.";
+    return "카메라를 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+  }
+
+  function pazStopStream(){
+    if(paz.stream){
+      try{ paz.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      paz.stream = null;
+    }
+    var v = $("#pazVideo");
+    if(v && paz.mode === "live") v.srcObject = null;
+  }
+
+  function pazCamOn(){
+    pazMsg("");
+    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      pazMsg(pazCamError(null), true);
+      return;
+    }
+    pazStopStream();
+    var v = $("#pazVideo");
+    pazMsg("카메라를 켜는 중…");
+    navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:paz.facing}, width:{ideal:1280}, height:{ideal:960}},
+      audio:false
+    }).then(function(st){
+      paz.stream = st;
+      paz.mode = "live";
+      if(paz.blobUrl){ URL.revokeObjectURL(paz.blobUrl); paz.blobUrl = null; }
+      if(v){
+        v.removeAttribute("src");
+        v.srcObject = st;
+        v.playbackRate = 1;
+        var pr = v.play();
+        if(pr && pr.catch) pr.catch(function(){});
+      }
+      pazMsg("가이드선으로 볼·머리 위치를 맞추고 녹화를 시작하세요");
+      pazRefresh();
+      pazSizeCanvas();
+    }).catch(function(err){
+      pazMsg(pazCamError(err), true);
+      paz.mode = "off";
+      pazRefresh();
+    });
+  }
+
+  function pazCamOff(){
+    if(pazRecording()) pazRecStop();
+    pazStopStream();
+    paz.mode = "off";
+    var v = $("#pazVideo"); if(v) v.srcObject = null;
+    pazMsg("카메라를 껐습니다");
+    pazRefresh();
+  }
+
+  function pazFlip(){
+    paz.facing = (paz.facing === "environment") ? "user" : "environment";
+    if(paz.mode === "live"){ pazCamOn(); }
+    else { pazMsg((paz.facing === "environment" ? "후면" : "전면") + " 카메라로 설정했습니다 · 카메라를 켤 때 적용됩니다"); pazRefresh(); }
+  }
+
+  /* ---------- recording ---------- */
+  function pazPickMime(){
+    if(!window.MediaRecorder) return "";
+    var list = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+    for(var i=0;i<list.length;i++){
+      try{ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }catch(e){}
+    }
+    return "";
+  }
+
+  function pazRecStart(){
+    if(paz.mode !== "live" || !paz.stream){ pazMsg("먼저 카메라를 켜 주세요.", true); return; }
+    if(!window.MediaRecorder){ pazMsg("이 브라우저는 녹화(MediaRecorder)를 지원하지 않습니다.", true); return; }
+    var mime = pazPickMime();
+    try{
+      paz.rec = mime ? new MediaRecorder(paz.stream, {mimeType:mime}) : new MediaRecorder(paz.stream);
+    }catch(e){
+      pazMsg("녹화를 시작하지 못했습니다. 브라우저를 다시 열고 시도해 주세요.", true);
+      return;
+    }
+    paz.chunks = [];
+    paz.rec.ondataavailable = function(e){ if(e.data && e.data.size) paz.chunks.push(e.data); };
+    paz.rec.onstop = pazRecDone;
+    paz.rec.onerror = function(){ pazMsg("녹화 중 오류가 났습니다. 다시 시도해 주세요.", true); };
+    try{ paz.rec.start(1000); }catch(e){ pazMsg("녹화를 시작하지 못했습니다.", true); return; }
+    paz.recStart = Date.now();
+    clearInterval(paz.recTimer);
+    var badge = $("#pazBadge");
+    if(badge) badge.textContent = "● 녹화 00:00";
+    paz.recTimer = setInterval(function(){
+      var sec = Math.floor((Date.now() - paz.recStart) / 1000);
+      var b = $("#pazBadge");
+      if(b) b.textContent = "● 녹화 " + pad(Math.floor(sec/60)) + ":" + pad(sec%60);
+    }, 200);
+    pazMsg("3~5초 정도 찍으면 분석하기 좋습니다");
+    pazRefresh();
+  }
+
+  function pazRecStop(){
+    clearInterval(paz.recTimer);
+    if(pazRecording()){
+      try{ paz.rec.stop(); }catch(e){}
+    }
+  }
+
+  function pazRecDone(){
+    clearInterval(paz.recTimer);
+    var ms = Date.now() - paz.recStart;
+    if(!paz.chunks.length){ pazMsg("녹화된 영상이 없습니다. 다시 시도해 주세요.", true); pazRefresh(); return; }
+    var type = (paz.chunks[0] && paz.chunks[0].type) ? paz.chunks[0].type : "video/webm";
+    var blob = new Blob(paz.chunks, {type:type});
+    if(paz.blobUrl) URL.revokeObjectURL(paz.blobUrl);
+    paz.blobUrl = URL.createObjectURL(blob);
+    paz.duration = Math.max(0.3, ms/1000);
+    pazStopStream();
+    var v = $("#pazVideo");
+    if(v){
+      v.srcObject = null;
+      v.src = paz.blobUrl;
+      v.muted = true;
+      v.playbackRate = paz.speed;
+      v.currentTime = 0;
+      var pr = v.play();
+      if(pr && pr.catch) pr.catch(function(){});
+    }
+    paz.mode = "playback";
+    paz.strokes = [];
+    pazMsg("0.25x·0.5x로 느리게 보며 궤도를 그려 보세요");
+    pazRefresh();
+    pazSizeCanvas();
+    pazRedraw();
+  }
+
+  /* ---------- playback ---------- */
+  function pazDur(){
+    var v = $("#pazVideo");
+    if(v && isFinite(v.duration) && v.duration > 0) return v.duration;
+    return paz.duration || 0;
+  }
+  function pazPlayUpdate(){
+    var v = $("#pazVideo");
+    if(!v) return;
+    var d = pazDur() || 0.3;
+    var t = isFinite(v.currentTime) ? v.currentTime : 0;
+    if(t > d) t = d;
+    var seek = $("#pazSeek");
+    if(seek) seek.value = String(Math.round(t / d * 1000));
+    var tm = $("#pazTime"); if(tm) tm.textContent = t.toFixed(1) + "초";
+    var du = $("#pazDur"); if(du) du.textContent = d.toFixed(1) + "초";
+    var pb = $("#pazPlay"); if(pb) pb.textContent = v.paused ? "▶ 재생" : "⏸ 일시정지";
+  }
+  function pazSeekTo(t){
+    var v = $("#pazVideo");
+    if(!v) return;
+    var d = pazDur() || 0.3;
+    if(t < 0) t = 0;
+    if(t > d) t = d;
+    try{ v.currentTime = t; }catch(e){}
+    pazPlayUpdate();
+  }
+
+  /* ---------- drawing ---------- */
+  function pazSizeCanvas(){
+    var st = $("#pazStage"), cv = $("#pazDraw");
+    if(!st || !cv) return;
+    var r = st.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pazRedraw();
+  }
+  function pazRedraw(){
+    var cv = $("#pazDraw");
+    if(!cv) return;
+    var ctx = cv.getContext("2d");
+    var w = cv.width / (Math.min(2, window.devicePixelRatio || 1));
+    var h = cv.height / (Math.min(2, window.devicePixelRatio || 1));
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    var all = paz.strokes.slice();
+    if(paz.drawing) all.push(paz.drawing);
+    all.forEach(function(st){
+      if(!st.pts || st.pts.length < 2) return;
+      ctx.strokeStyle = PAZ_COLOR[st.color] || PAZ_COLOR.red;
+      ctx.beginPath();
+      if(st.pen === "line"){
+        var a = st.pts[0], b = st.pts[st.pts.length - 1];
+        ctx.moveTo(a.x * w, a.y * h);
+        ctx.lineTo(b.x * w, b.y * h);
+      } else {
+        ctx.moveTo(st.pts[0].x * w, st.pts[0].y * h);
+        for(var i=1;i<st.pts.length;i++) ctx.lineTo(st.pts[i].x * w, st.pts[i].y * h);
+      }
+      ctx.stroke();
+    });
+  }
+  function pazPt(e, cv){
+    var r = cv.getBoundingClientRect();
+    return {x:(e.clientX - r.left) / Math.max(1, r.width),
+            y:(e.clientY - r.top) / Math.max(1, r.height)};
+  }
+
+  /* ---------- tempo metronome ---------- */
+  function pazTempoText(){
+    var bpm = paz.tempo.bpm;
+    var beat = 60 / bpm;
+    var t = $("#pazTiming");
+    if(t) t.textContent = "백스윙 " + (beat*2).toFixed(2) + "초 · 다운스윙 " + beat.toFixed(2) +
+      "초 · 1회 " + (beat*3).toFixed(2) + "초 (2:1)";
+    var v = $("#pazBpmVal"); if(v) v.textContent = bpm + " BPM";
+    var sl = $("#pazBpm"); if(sl && String(sl.value) !== String(bpm)) sl.value = String(bpm);
+  }
+  function pazTempoInit(){
+    if(paz.tempo.ctx) return paz.tempo.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    try{ paz.tempo.ctx = new AC(); }catch(e){ return null; }
+    return paz.tempo.ctx;
+  }
+  function pazBeep(ctx, when, freq, dur){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.28, when + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(when); o.stop(when + dur + 0.03);
+  }
+  function pazFlashBeat(i){
+    var beats = document.querySelectorAll("#pazBeats .pb");
+    for(var k=0;k<beats.length;k++){
+      beats[k].classList.toggle("on", parseInt(beats[k].getAttribute("data-i"),10) === i);
+    }
+  }
+  function pazTempoTick(){
+    var ctx = paz.tempo.ctx;
+    if(!ctx) return;
+    var beat = 60 / paz.tempo.bpm;
+    while(paz.tempo.next < ctx.currentTime + 0.25){
+      var i = paz.tempo.step % 4, when = paz.tempo.next;
+      if(i === 0) pazBeep(ctx, when, 880, 0.07);
+      if(i === 2) pazBeep(ctx, when, 1046, 0.07);
+      if(i === 3) pazBeep(ctx, when, 1318, 0.11);
+      (function(idx, t){
+        var delay = Math.max(0, (t - ctx.currentTime) * 1000);
+        setTimeout(function(){ if(paz.tempo.on) pazFlashBeat(idx); }, delay);
+      })(i, when);
+      paz.tempo.step++;
+      paz.tempo.next += beat;
+    }
+  }
+  function pazTempoStart(){
+    var ctx = pazTempoInit();
+    if(!ctx){ pazMsg("이 브라우저는 소리(Web Audio)를 지원하지 않습니다.", true); return; }
+    if(ctx.state === "suspended" && ctx.resume) ctx.resume();
+    paz.tempo.on = true;
+    paz.tempo.step = 0;
+    paz.tempo.next = ctx.currentTime + 0.12;
+    clearInterval(paz.tempo.timer);
+    paz.tempo.timer = setInterval(pazTempoTick, 40);
+    pazRefresh();
+  }
+  function pazTempoStop(){
+    paz.tempo.on = false;
+    clearInterval(paz.tempo.timer);
+    paz.tempo.timer = null;
+    var beats = document.querySelectorAll("#pazBeats .pb");
+    for(var k=0;k<beats.length;k++) beats[k].classList.remove("on");
+    pazRefresh();
+  }
+
+  /* ---------- tab lifecycle ---------- */
+  function pazLeave(){
+    if(paz.tempo.on) pazTempoStop();
+    if(pazRecording()) pazRecStop();
+    if(paz.mode === "live"){
+      pazStopStream();
+      paz.mode = "off";
+      var v = $("#pazVideo"); if(v) v.srcObject = null;
+      pazRefresh();
+    }
+  }
+  function pazOnShow(){
+    pazSizeCanvas();
+    pazRefresh();
+  }
+
+  function pazBind(){
+    var v = $("#pazVideo");
+    if(v){
+      v.addEventListener("timeupdate", pazPlayUpdate);
+      v.addEventListener("play", pazPlayUpdate);
+      v.addEventListener("pause", pazPlayUpdate);
+      v.addEventListener("loadedmetadata", pazPlayUpdate);
+      v.addEventListener("ended", pazPlayUpdate);
+    }
+    var on = $("#pazCamOn"); if(on) on.addEventListener("click", pazCamOn);
+    var off = $("#pazCamOff"); if(off) off.addEventListener("click", pazCamOff);
+    var fl = $("#pazFlip"); if(fl) fl.addEventListener("click", pazFlip);
+    var rt = $("#pazRetake"); if(rt) rt.addEventListener("click", pazCamOn);
+
+    var gb = $("#pazGuideToggle");
+    if(gb) gb.addEventListener("click", function(){
+      paz.guide = !paz.guide;
+      pazRefresh();
+    });
+    var rb = $("#pazRec");
+    if(rb) rb.addEventListener("click", function(){
+      if(pazRecording()) pazRecStop(); else pazRecStart();
+    });
+
+    var sp = $("#pazSpeed");
+    if(sp) sp.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-speed]");
+      if(!b) return;
+      paz.speed = parseFloat(b.getAttribute("data-speed"));
+      var v2 = $("#pazVideo");
+      if(v2) v2.playbackRate = paz.speed;
+      var btns = sp.querySelectorAll("button");
+      for(var k=0;k<btns.length;k++) btns[k].classList.toggle("on", btns[k] === b);
+    });
+
+    var seek = $("#pazSeek");
+    if(seek) seek.addEventListener("input", function(){
+      var d = pazDur() || 0.3;
+      pazSeekTo(parseInt(this.value,10) / 1000 * d);
+    });
+
+    var pbt = $("#pazPlay");
+    if(pbt) pbt.addEventListener("click", function(){
+      var v3 = $("#pazVideo"); if(!v3) return;
+      if(v3.paused){ var p = v3.play(); if(p && p.catch) p.catch(function(){}); }
+      else v3.pause();
+      pazPlayUpdate();
+    });
+    var rst = $("#pazRestart");
+    if(rst) rst.addEventListener("click", function(){
+      var v4 = $("#pazVideo"); if(!v4) return;
+      v4.pause(); pazSeekTo(0);
+    });
+    var bk = $("#pazBack");
+    if(bk) bk.addEventListener("click", function(){
+      var v5 = $("#pazVideo"); if(!v5) return;
+      v5.pause(); pazSeekTo((v5.currentTime || 0) - 0.1);
+    });
+    var fw = $("#pazFwd");
+    if(fw) fw.addEventListener("click", function(){
+      var v6 = $("#pazVideo"); if(!v6) return;
+      v6.pause(); pazSeekTo((v6.currentTime || 0) + 0.1);
+    });
+
+    var pen = $("#pazPen");
+    if(pen) pen.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-pen]");
+      if(!b) return;
+      paz.pen = b.getAttribute("data-pen");
+      var btns = pen.querySelectorAll("button");
+      for(var k=0;k<btns.length;k++) btns[k].classList.toggle("on", btns[k] === b);
+    });
+    var col = $("#pazColors");
+    if(col) col.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-color]");
+      if(!b) return;
+      paz.color = b.getAttribute("data-color");
+      var btns = col.querySelectorAll("button[data-color]");
+      for(var k=0;k<btns.length;k++) btns[k].classList.toggle("on", btns[k] === b);
+    });
+    var clr = $("#pazClear");
+    if(clr) clr.addEventListener("click", function(){
+      paz.strokes = []; paz.drawing = null; pazRedraw();
+    });
+
+    var cv = $("#pazDraw");
+    if(cv){
+      cv.addEventListener("pointerdown", function(e){
+        if(paz.mode !== "playback") return;
+        var v7 = $("#pazVideo"); if(v7) v7.pause();
+        paz.drawing = {color:paz.color, pen:paz.pen, pts:[pazPt(e, cv)]};
+        try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+        e.preventDefault();
+        pazRedraw();
+      });
+      cv.addEventListener("pointermove", function(e){
+        if(!paz.drawing) return;
+        var p = pazPt(e, cv);
+        if(paz.drawing.pen === "line"){
+          paz.drawing.pts = [paz.drawing.pts[0], p];
+        } else {
+          paz.drawing.pts.push(p);
+        }
+        e.preventDefault();
+        pazRedraw();
+      });
+      function endDraw(){
+        if(!paz.drawing) return;
+        if(paz.drawing.pts.length >= 2) paz.strokes.push(paz.drawing);
+        paz.drawing = null;
+        pazRedraw();
+      }
+      cv.addEventListener("pointerup", endDraw);
+      cv.addEventListener("pointercancel", endDraw);
+    }
+
+    var bpm = $("#pazBpm");
+    if(bpm) bpm.addEventListener("input", function(){
+      paz.tempo.bpm = parseInt(this.value,10) || 72;
+      pazTempoText();
+    });
+    var tb = $("#pazTempoBtn");
+    if(tb) tb.addEventListener("click", function(){
+      if(paz.tempo.on) pazTempoStop(); else pazTempoStart();
+    });
+
+    window.addEventListener("resize", function(){ pazSizeCanvas(); });
+    window.addEventListener("orientationchange", function(){ setTimeout(pazSizeCanvas, 250); });
+    pazRefresh();
+  }
+
   /* ---------- tabs ---------- */
   function setView(v){
+    if(v !== "panalyze") pazLeave();
     view = v;
     var btns = document.querySelectorAll(".tabbtn");
     for(var i=0;i<btns.length;i++){
@@ -1835,6 +2739,7 @@
     if(v==="stats") renderStats();
     if(v==="saved"){ syncSavedInputs(); renderSaved(); }
     if(v==="putter") renderPutter();
+    if(v==="panalyze") pazOnShow();
     window.scrollTo(0,0);
   }
 
@@ -1855,6 +2760,7 @@
 
   renderAll();
   syncSavedInputs();
+  pazBind();
   window.__golfApp = {
     getRound: function(){ return round; },
     getSaved: function(){ return saved; },
