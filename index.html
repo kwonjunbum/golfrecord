@@ -801,18 +801,62 @@
                  "https://overpass.kumi.systems/api/interpreter"];
     function attempt(i){
       if(i >= hosts.length) return Promise.reject(new Error("network"));
-      return fetch(hosts[i], {
+      var opts = {
         method:"POST",
         headers:{"Content-Type":"application/x-www-form-urlencoded"},
         body:body
-      }).then(function(r){
+      };
+      var ctrl = null, timer = null;
+      try{
+        if(window.AbortController){
+          ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000);
+        }
+      }catch(e){}
+      return fetch(hosts[i], opts).then(function(r){
+        if(timer) clearTimeout(timer);
         if(!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       }).then(function(data){
         return parseOverpass(data, lat, lng);
-      }).catch(function(){ return attempt(i + 1); });
+      }).catch(function(){
+        if(timer) clearTimeout(timer);
+        return attempt(i + 1);
+      });
     }
     return attempt(0);
+  }
+
+  // Overpass가 막힌 환경을 위한 대체 경로: OpenStreetMap Nominatim 검색
+  function fetchNearbyNominatim(lat, lng){
+    var dLat = 15000 / 111320;
+    var dLng = 15000 / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+    var box = [lng - dLng, lat - dLat, lng + dLng, lat + dLat].join(",");
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&bounded=1" +
+      "&accept-language=ko&viewbox=" + encodeURIComponent(box) +
+      "&q=" + encodeURIComponent("golf course");
+    return fetch(url, {headers:{"Accept":"application/json"}}).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(list){
+      var home = {lat:lat, lng:lng}, out = [], seen = {};
+      (Array.isArray(list) ? list : []).forEach(function(it){
+        var nm = it.name || (it.display_name ? String(it.display_name).split(",")[0] : "");
+        if(!nm) return;
+        var la = parseFloat(it.lat), ln = parseFloat(it.lon);
+        if(isNaN(la) || isNaN(ln)) return;
+        var isGolf = (it.category === "leisure" && it.type === "golf_course") ||
+                     /골프|CC|Country\s*Club|컨트리/i.test(nm);
+        if(!isGolf) return;
+        var key = String(nm).replace(/\s+/g, "").toLowerCase();
+        if(seen[key]) return;
+        seen[key] = 1;
+        out.push({name:nm, km:haversineM(home, {lat:la, lng:ln}) / 1000});
+      });
+      out.sort(function(a,b){ return a.km - b.km; });
+      return out;
+    });
   }
 
   function findNearbyCourses(){
@@ -822,7 +866,9 @@
     gpsGet().then(function(pos){
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
       listEl.innerHTML = '<div class="gpsinfo">📡 반경 15km의 골프장을 찾는 중…</div>';
-      return fetchNearbyCourses(lat, lng).then(function(items){
+      return fetchNearbyCourses(lat, lng).catch(function(){
+        return fetchNearbyNominatim(lat, lng);
+      }).then(function(items){
         if(!items.length){
           listEl.innerHTML = '<div class="gpsinfo">반경 15km 안에서 골프장을 찾지 못했습니다. 이름을 직접 입력해 주세요.</div>';
           return;
