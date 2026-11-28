@@ -2302,7 +2302,7 @@
     var live = (paz.mode === "live"), play = (paz.mode === "playback");
     var isEmpty = $("#pazEmpty"), guide = $("#pazGuide"), badge = $("#pazBadge");
     if(isEmpty) isEmpty.hidden = !!(live || play);
-    if(guide) guide.hidden = !(live && paz.guide);
+    if(guide) guide.hidden = !paz.guide;
     if(badge) badge.hidden = !pazRecording();
     var pc = $("#pazPlayCard"); if(pc) pc.hidden = !play;
     var recB = $("#pazRec");
