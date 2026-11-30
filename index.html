@@ -99,12 +99,12 @@
 .v-modes .opts button{font-size:11.5px;font-weight:800;padding:10px 3px;min-height:44px;line-height:1.3;word-break:keep-all;word-wrap:break-word}
 .v-modehint{font-size:11px;line-height:1.6;color:#6d8478;font-weight:700;margin-top:7px}
 .putbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;padding:9px 10px;border-radius:12px;background:#f4f8f5;border:1px solid #dfeae1}
-.putall{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:850;color:#2f5445;cursor:pointer}
+.putall{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:850;color:#2f5445;cursor:pointer;white-space:nowrap;flex:1 1 auto;min-width:0;margin:0}
 .putbar .putdel{padding:8px 11px;min-height:38px;font-size:12px;white-space:nowrap}
 .putbar .putdel:disabled{opacity:.45}
 .putsel>div:nth-of-type(1){flex:1 1 auto}
 .putsel .result{flex:0 0 auto;text-align:right}
-.putck{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:#176447;cursor:pointer}
+.putck{width:20px;height:20px;min-height:0;padding:0;flex:0 0 auto;margin:0;accent-color:#176447;cursor:pointer}
 @media(max-width:360px){.putbar{flex-direction:column;align-items:flex-start}.putbar .putdel{align-self:stretch}}
 @media(prefers-reduced-motion:reduce){.v-wave i,.v-dot,.v-cur{animation:none!important}.v-wave i{height:45%}}
 </style>
@@ -359,7 +359,7 @@ function putterPage(){
   const filterBtns=Object.keys(PUT_RANGES).map(k=>`<button data-pact="filter" data-v="${k}" class="${putter.filter===k?'selected':''}" aria-pressed="${putter.filter===k}">${PUT_RANGES[k].label}<span style="display:block;font-size:10px;font-weight:700;opacity:.8;margin-top:2px">${PUT_RANGES[k].desc}</span></button>`).join('');
   const bands=PUT_BANDS.map(([k,label])=>{const s=putterBandStats(k);return `<div class="putband"><b>${label}</b><span class="v">${s.n?s.avg.toFixed(1):'—'}</span><span class="v">${s.n?s.one:'—'}</span><span class="k">${s.n?s.n+'/18':'—'}</span></div>`}).join('');
   const allSel=putterHist.length>0&&putterSel.size===putterHist.length;
-  const putbar=putterHist.length?`<div class="putbar"><label class="putall"><input type="checkbox" id="putAll" ${allSel?'checked':''} aria-label="연습 기록 전체 선택 또는 해제">전체 선택 / 해제${putterSel.size?' · '+putterSel.size+'건':''}</label><button class="btn danger putdel" data-pact="deleteSel" ${putterSel.size?'':'disabled'}>선택 삭제 (${putterSel.size})</button></div>`:'';
+  const putbar=putterHist.length?`<div class="putbar"><label class="putall"><input type="checkbox" id="putAll" class="putck" ${allSel?'checked':''} aria-label="연습 기록 전체 선택 또는 해제">전체 선택 / 해제${putterSel.size?' · '+putterSel.size+'건':''}</label><button class="btn danger putdel" data-pact="deleteSel" ${putterSel.size?'':'disabled'}>선택 삭제 (${putterSel.size})</button></div>`:'';
   const hist=putterHist.length?putterHist.map((x,i)=>`<div class="history-item putsel"><input type="checkbox" class="putck" data-hsel="${i}" ${putterSel.has(i)?'checked':''} aria-label="${i+1}번째 연습 기록 선택"><div style="min-width:0"><b>${esc(x.date)}</b><div class="sub">${esc(putterRange(x.filter).label)} ${esc(putterRange(x.filter).desc)} · ${x.n}홀 · ${x.three||0}홀 3퍼트 이상</div></div><div class="result">${x.putts}<div class="sub">1퍼트 ${x.oneRate==null?'—':x.oneRate+'%'}</div></div></div>`).join(''):'<div class="empty">저장된 연습 기록이 없습니다.</div>';
   const distBox=h.dist==null
     ?`<div class="putdist none"><small>${cur+1}번 홀 목표 거리</small><b>거리를 먼저 생성하세요</b><span>새 게임을 누르면 18홀 거리가 만들어집니다</span></div>`
