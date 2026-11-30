@@ -1157,6 +1157,7 @@
     var land = {fairway:0, rough:0, other:0}, landN = 0;
     var puttSum = 0, puttN = 0, on1 = 0, on2 = 0, on3 = 0, on4 = 0, onAny = 0, played = 0;
     var upSucc = 0, upTries = 0;
+    var gir3 = 0, gir3N = 0, gir4 = 0, gir4N = 0, gir5 = 0, gir5N = 0;
     r.holes.forEach(function(h){
       if(h.dir){ dir[h.dir]++; dirN++; }
       if(h.land){ land[h.land]++; landN++; }
@@ -1168,7 +1169,10 @@
         if(h.on2) on2++;
         if(h.on3) on3++;
         if(h.on4) on4++;
-        if(h.on1 || h.on2 || h.on3 || h.on4) onAny++;
+        // 정규 온그린(GIR): 파3=1온 · 파4=1~2온 · 파5=1~3온
+        if(h.par === 3){ gir3N++; if(h.on1){ gir3++; onAny++; } }
+        else if(h.par === 4){ gir4N++; if(h.on1 || h.on2){ gir4++; onAny++; } }
+        else if(h.par === 5){ gir5N++; if(h.on1 || h.on2 || h.on3){ gir5++; onAny++; } }
       }
     });
     var pct = function(n, total){ return total ? Math.round(n/total*100) : 0; };
@@ -1177,6 +1181,7 @@
       t: t, dir: dir, dirN: dirN, land: land, landN: landN,
       puttSum: puttSum, puttN: puttN, on1: on1, on2: on2, on3: on3, on4: on4,
       onAny: onAny, played: played, upSucc: upSucc, upTries: upTries,
+      gir3: gir3, gir3N: gir3N, gir4: gir4, gir4N: gir4N, gir5: gir5, gir5N: gir5N,
       upPct: pct(upSucc, upTries),
       fwPct: pct(land.fairway, landN),
       on1Pct: pct(on1, played), on2Pct: pct(on2, played),
@@ -1380,6 +1385,11 @@
     var dir = st.dir, dirN = st.dirN, land = st.land, landN = st.landN;
     var puttSum = st.puttSum, puttN = st.puttN, on1 = st.on1, on2 = st.on2, on3 = st.on3, on4 = st.on4, played = st.played;
     var upSucc = st.upSucc, upTries = st.upTries, upPct = st.upPct;
+    var gir3 = st.gir3, gir3N = st.gir3N, gir4 = st.gir4, gir4N = st.gir4N, gir5 = st.gir5, gir5N = st.gir5N;
+    var girCell = function(label, n, d){
+      return '<div class="statbox"><div class="k">'+label+'</div><div class="v">'+(d?Math.round(n/d*100)+'<small>%</small>':'-')+'</div>'+
+        '<div class="sub">'+(d?label.split(' ')[0]+' '+d+'홀 중 '+n+'홀':'기록 없음')+'</div></div>';
+    };
 
     // 통계 탭 위에 지난 기록 선택(1~10게임)과 선택 평균을 먼저 보여 준다
     var selHtml = statsHistoryHtml();
@@ -1401,14 +1411,9 @@
           '<div class="sub">퍼트 기록 '+puttN+'홀 · 합계 '+puttSum+'</div></div>'+
         '<div class="statbox"><div class="k">업&다운 성공률</div><div class="v">'+(upTries?upPct+'<small>%</small>':'-')+'</div>'+
           '<div class="sub">'+(upTries?upTries+'회 시도 중 '+upSucc+'회 성공':'시도 기록 0회')+'</div></div>'+
-        '<div class="statbox"><div class="k">1온 성공률</div><div class="v">'+on1Pct+'<small>%</small></div>'+
-          '<div class="sub">완료 '+played+'홀 중 '+on1+'홀</div></div>'+
-        '<div class="statbox"><div class="k">2온 성공률</div><div class="v">'+on2Pct+'<small>%</small></div>'+
-          '<div class="sub">완료 '+played+'홀 중 '+on2+'홀</div></div>'+
-        '<div class="statbox"><div class="k">3온 성공률</div><div class="v">'+on3Pct+'<small>%</small></div>'+
-          '<div class="sub">완료 '+played+'홀 중 '+on3+'홀</div></div>'+
-        '<div class="statbox"><div class="k">4온 성공률</div><div class="v">'+on4Pct+'<small>%</small></div>'+
-          '<div class="sub">완료 '+played+'홀 중 '+on4+'홀</div></div>'+
+        girCell('파3 1온', gir3, gir3N)+
+        girCell('파4 2온', gir4, gir4N)+
+        girCell('파5 3온', gir5, gir5N)+
       '</div>'+
 
       '<div class="barbox">'+
@@ -1474,6 +1479,7 @@
       puttSum: 0, puttN: 0, rPuttSum: 0, rPuttN: 0,
       fw: 0, landN: 0,
       on1: 0, on2: 0, on3: 0, on4: 0, onAny: 0,
+      gir3: 0, gir3N: 0, gir4: 0, gir4N: 0, gir5: 0, gir5N: 0,
       upSucc: 0, upTries: 0,
       par: { "3":{s:0,n:0}, "4":{s:0,n:0}, "5":{s:0,n:0} }
     };
@@ -1492,7 +1498,9 @@
           if(h.on2) a.on2++;
           if(h.on3) a.on3++;
           if(h.on4) a.on4++;
-          if(h.on1 || h.on2 || h.on3 || h.on4) a.onAny++;
+          if(h.par === 3){ a.gir3N++; if(h.on1){ a.gir3++; a.onAny++; } }
+          else if(h.par === 4){ a.gir4N++; if(h.on1 || h.on2){ a.gir4++; a.onAny++; } }
+          else if(h.par === 5){ a.gir5N++; if(h.on1 || h.on2 || h.on3){ a.gir5++; a.onAny++; } }
           if(a.par[String(h.par)]){ a.par[String(h.par)].s += s; a.par[String(h.par)].n++; }
         }
       });
@@ -1510,9 +1518,9 @@
     var fwPct = pct(a.fw, a.landN);
     var onAnyPct = pct(a.onAny, a.played);
 
-    var onRow = [["1",a.on1], ["2",a.on2], ["3",a.on3], ["4",a.on4]].map(function(p){
-      var pv = pct(p[1], a.played);
-      return '<div class="oncell"><span>'+p[0]+'온</span><b>'+(pv===null?'-':pv+'%')+'</b><i>'+p[1]+'/'+a.played+'홀</i></div>';
+    var onRow = [["파3 1온",a.gir3,a.gir3N], ["파4 2온",a.gir4,a.gir4N], ["파5 3온",a.gir5,a.gir5N]].map(function(p){
+      var pv = p[2] ? Math.round(p[1]/p[2]*100) : null;
+      return '<div class="oncell"><span>'+p[0]+'</span><b>'+(pv===null?'-':pv+'%')+'</b><i>'+p[1]+'/'+p[2]+'홀</i></div>';
     }).join("");
     var parRow = [3,4,5].map(function(p){
       var g = a.par[String(p)];
@@ -1528,12 +1536,12 @@
         '<div class="statbox"><div class="k">페어웨이 안착률</div><div class="v">'+(fwPct===null?'-':fwPct)+'<small>%</small></div>'+
           '<div class="sub">'+a.landN+'홀 중 '+a.fw+'홀 안착</div></div>'+
         '<div class="statbox"><div class="k">그린 적중률</div><div class="v">'+(onAnyPct===null?'-':onAnyPct)+'<small>%</small></div>'+
-          '<div class="sub">'+a.played+'홀 중 '+a.onAny+'홀 온그린</div></div>'+
+          '<div class="sub">파 기준 · '+a.played+'홀 중 '+a.onAny+'홀</div></div>'+
         '<div class="statbox"><div class="k">업&다운 성공률</div><div class="v">'+(a.upTries?Math.round(a.upSucc/a.upTries*100)+'<small>%</small>':'-')+'</div>'+
           '<div class="sub">'+(a.upTries?a.upTries+'회 시도 중 '+a.upSucc+'회 성공':'시도 기록 0회')+'</div></div>'+
       '</div>'+
-      '<div class="avgsec-t">온그린 성공률 (완료 홀 기준)</div>'+
-      '<div class="onrow">'+onRow+'</div>'+
+      '<div class="avgsec-t">파별 정규 온그린 성공률 (파3 1온 · 파4 2온 · 파5 3온)</div>'+
+      '<div class="onrow c3">'+onRow+'</div>'+
       '<div class="avgsec-t">파별 평균 타수</div>'+
       '<div class="onrow c3">'+parRow+'</div>';
   }
@@ -2117,10 +2125,10 @@
 
     var cells = [
       {k:"페어웨이 안착률", v: st.landN ? st.fwPct + "%" : "-", s: st.land.fairway + "/" + st.landN + "홀"},
-      {k:"1온 성공률", v: st.played ? st.on1Pct + "%" : "-", s: st.on1 + "/" + st.played + "홀"},
-      {k:"2온 성공률", v: st.played ? st.on2Pct + "%" : "-", s: st.on2 + "/" + st.played + "홀"},
-      {k:"3온 성공률", v: st.played ? st.on3Pct + "%" : "-", s: st.on3 + "/" + st.played + "홀"},
-      {k:"4온 성공률", v: st.played ? st.on4Pct + "%" : "-", s: st.on4 + "/" + st.played + "홀"},
+      {k:"파3 1온", v: st.gir3N ? Math.round(st.gir3/st.gir3N*100) + "%" : "-", s: st.gir3 + "/" + st.gir3N + "홀"},
+      {k:"파4 2온", v: st.gir4N ? Math.round(st.gir4/st.gir4N*100) + "%" : "-", s: st.gir4 + "/" + st.gir4N + "홀"},
+      {k:"파5 3온", v: st.gir5N ? Math.round(st.gir5/st.gir5N*100) + "%" : "-", s: st.gir5 + "/" + st.gir5N + "홀"},
+      {k:"업&다운", v: st.upTries ? Math.round(st.upSucc/st.upTries*100) + "%" : "-", s: st.upSucc + "/" + st.upTries + "회"},
       {k:"평균 퍼트", v: st.puttN ? st.avgPutt.toFixed(1) : "-", s: "합계 " + st.puttSum}
     ];
     var cw = (CW - 28 - 5*8) / 6, cy = y0 + 30, ch = 52;
@@ -2370,15 +2378,15 @@
       prTable(r, 0, 9) + prTable(r, 9, 18) +
       '<div class="pr-sum">'+
         '<div><span>페어웨이 안착률</span><b>'+(st.landN ? st.fwPct+"%" : "-")+'</b><i>'+st.land.fairway+'/'+st.landN+'홀</i></div>'+
-        '<div><span>1온 성공률</span><b>'+(st.played ? st.on1Pct+"%" : "-")+'</b><i>'+st.on1+'/'+st.played+'홀</i></div>'+
-        '<div><span>2온 성공률</span><b>'+(st.played ? st.on2Pct+"%" : "-")+'</b><i>'+st.on2+'/'+st.played+'홀</i></div>'+
-        '<div><span>3온 성공률</span><b>'+(st.played ? st.on3Pct+"%" : "-")+'</b><i>'+st.on3+'/'+st.played+'홀</i></div>'+
-        '<div><span>4온 성공률</span><b>'+(st.played ? st.on4Pct+"%" : "-")+'</b><i>'+st.on4+'/'+st.played+'홀</i></div>'+
+        '<div><span>파3 1온</span><b>'+(st.gir3N ? Math.round(st.gir3/st.gir3N*100)+"%" : "-")+'</b><i>'+st.gir3+'/'+st.gir3N+'홀</i></div>'+
+        '<div><span>파4 2온</span><b>'+(st.gir4N ? Math.round(st.gir4/st.gir4N*100)+"%" : "-")+'</b><i>'+st.gir4+'/'+st.gir4N+'홀</i></div>'+
+        '<div><span>파5 3온</span><b>'+(st.gir5N ? Math.round(st.gir5/st.gir5N*100)+"%" : "-")+'</b><i>'+st.gir5+'/'+st.gir5N+'홀</i></div>'+
+        '<div><span>업&다운</span><b>'+(st.upTries ? Math.round(st.upSucc/st.upTries*100)+"%" : "-")+'</b><i>'+st.upSucc+'/'+st.upTries+'회</i></div>'+
         '<div><span>평균 퍼트</span><b>'+(st.puttN ? st.avgPutt.toFixed(1) : "-")+'</b><i>합계 '+st.puttSum+'</i></div>'+
         '<div class="wide"><span>드라이버 왼/중/오</span><b style="font-size:9.5pt">'+
           (st.dirN ? st.dL+" · "+st.dC+" · "+st.dR+"%" : "-")+'</b><i>기록 '+st.dirN+'홀</i></div>'+
       '</div>'+
-      '<div class="pr-foot"><span class="lg">표기 · FW 페어웨이 / 러프 / 기타(OB·해저드) · 온그린 1~4온 성공 · 스코어는 파 대비(+/−)</span>'+
+      '<div class="pr-foot"><span class="lg">표기 · FW 페어웨이 / 러프 / 기타(OB·해저드) · 온그린은 파 기준(파3 1온 · 파4 2온 · 파5 3온) · 스코어는 파 대비(+/−)</span>'+
         '<span>골프 라운드 기록 · '+fmtDate(todayStr())+' 생성</span></div>';
     $("#printArea").innerHTML = html;
     return html;
