@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>390px 검증</title>
+<style>html,body{margin:0;background:#dfe5e1;font-family:system-ui,sans-serif}body{display:flex;justify-content:center;padding:10px}.box{width:390px;height:844px;border:1px solid #9fb3a7;border-radius:14px;overflow:hidden;background:#fff}iframe{width:390px;height:844px;border:0;display:block}</style>
+</head><body>
+<div class="box"><iframe id="app390" src="./" title="랑골프 390px 검증"></iframe></div>
+<script>
+// 검증용: 앱 프레임에서 발생하는 런타임 오류를 모아 둔다 (앱 코드는 건드리지 않음)
+window.__errs = [];
+const f = document.getElementById('app390');
+function hook(){
+  const w = f.contentWindow;
+  if(!w || w.__hooked) return;
+  w.__hooked = true;
+  w.addEventListener('error', e => window.__errs.push('error: ' + e.message + ' @' + e.lineno));
+  w.addEventListener('unhandledrejection', e => window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+  window.__frameW = w.innerWidth;
+}
+f.addEventListener('load', hook);
+setTimeout(hook, 500);
+</script>
+</body></html>
