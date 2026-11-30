@@ -5,4 +5,16 @@ html,body{margin:0;background:#e6ede8;font-family:system-ui,sans-serif}
 .bar{padding:8px 12px;font:700 12px/1.5 system-ui,sans-serif;color:#3d5a4c;background:#d8e6dd}
 iframe{width:390px;height:844px;border:0;display:block;background:#fff}
 </style></head>
-<body><div class="frame"><div class="bar">390 × 844 · https://kwonjunbum.github.io/golfrecord/</div><iframe src="./index.html" title="랑골프 390px 미리보기"></iframe></div></body></html>
+<body><div class="frame"><div class="bar">390 × 844 · https://kwonjunbum.github.io/golfrecord/</div><iframe id="f" src="./index.html" title="랑골프 390px 미리보기"></iframe></div>
+<script>
+/* 검증용: 안드로이드 크롬처럼 스크롤바가 레이아웃 너비를 먹지 않게(콘텐츠 폭 390px 유지) */
+document.getElementById('f').addEventListener('load',function(){
+  try{
+    var d=this.contentDocument;
+    var s=d.createElement('style');
+    s.textContent='html{scrollbar-width:none!important}html::-webkit-scrollbar{width:0!important;height:0!important}';
+    d.head.appendChild(s);
+  }catch(e){}
+});
+</script>
+</body></html>
