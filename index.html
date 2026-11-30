@@ -72,8 +72,37 @@
 .putsel .result{flex:0 0 auto;text-align:right}
 .putck{width:20px;height:20px;min-height:0;padding:0;flex:0 0 auto;margin:0;accent-color:#176447;cursor:pointer}
 @media(max-width:360px){.putbar{flex-direction:column;align-items:flex-start}.putbar .putdel{align-self:stretch}}
+/* ---------- V2.1 · 선택 기록 1·2·3퍼트 % 와 체크 평균 ---------- */
+.putsum{margin:9px 0 2px;padding:11px 11px 12px;border-radius:14px;border:1px solid #cfe0d4;background:linear-gradient(160deg,#f2f8f4,#e8f2ec)}
+.putsumhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.putsumhead b{font-size:13.5px;font-weight:900;color:var(--deep);letter-spacing:-.02em}
+.putsumhead span{font-size:11.5px;font-weight:800;color:#4c6b5d;white-space:nowrap}
+.putpcts{display:grid;gap:6px}
+.putpcts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.putpcts.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.putpcts>div{min-width:0;padding:7px 6px;border-radius:11px;background:#fff;border:1px solid #e0ebe4;text-align:center}
+.putpcts small{display:block;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.putpcts b{display:block;font-size:19px;font-weight:900;letter-spacing:-.05em;line-height:1.15;margin:2px 0 1px;font-variant-numeric:tabular-nums;color:var(--deep)}
+.putpcts em{display:block;font-size:9.5px;font-weight:700;color:#7b9186;font-style:normal;white-space:nowrap}
+.putpcts>div.one{border-color:#bfe0cc;background:#eff8f2}
+.putpcts>div.one b{color:#176447}
+.putpcts>div.three{border-color:#efd2ce;background:#fdf3f1}
+.putpcts>div.three b{color:#af3934}
+.putpcts.cmp{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px;gap:5px}
+.putpcts.cmp>div{padding:4px 3px;border-radius:9px}
+.putpcts.cmp small{font-size:9.5px}
+.putpcts.cmp b{font-size:14px;margin:1px 0 0}
+.putpcts.cmp em{display:none}
+.putrec{align-items:flex-start}
+.putrec .putck{margin-top:1px}
+.putrec-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.putrec-putts{font-size:15px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.putrec-putts .u{font-size:10.5px;font-weight:750;color:var(--muted);margin-left:2px}
+.putquick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.putquick button{min-height:36px;border-radius:10px;border:1px solid #c8dbd0;background:#fff;color:#2f5445;font-size:11.5px;font-weight:800;padding:6px 4px}
+.putquick button:active{background:#e3f1e8}
 </style>
-</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V2.0</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">HARANG GOLF · v2.0 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
+</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V2.1</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">HARANG GOLF · v2.1 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <script>
 'use strict';
 const KEY='pinhunter.harang.v1', OLD_KEY='pinhunter.rahee.v1', $=id=>document.getElementById(id), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=v=>v===''||v==null?null:Number(v), validNum=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max, fmt=v=>v==null?'—':String(v), signed=v=>v==null?'—':v===0?'E':v>0?'+'+v:String(v), pct=(a,b)=>b?Math.round(a/b*100)+'%':'—', avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*10)/10:null, sum=a=>a.reduce((s,v)=>s+v,0), clubs=['D','3W','5W','4UT','5UT','5I','6I','7I','8I','9I','PW','46°','50°','56°','기타'], miss=['왼쪽','오른쪽','짧음','김','정확','기타'], causes=['거리 판단','방향·정렬','스윙','클럽 선택','퍼팅 거리감','퍼팅 라인','멘탈·루틴','코스 전략','기타'];
@@ -298,6 +327,41 @@ function putterTotals(){
   }
   return t;
 }
+/* 저장 기록의 1·2·3퍼트 홀 수 — two가 저장되지 않은 예전 기록도 빠짐없이 계산합니다. */
+function putterRecStats(x){
+  const n=Math.max(0,Number.isFinite(x&&x.n)?Math.round(x.n):0);
+  let one=Number.isInteger(x.one)?x.one:(Number.isFinite(x.oneRate)&&n?Math.round(x.oneRate*n/100):0);
+  let three=Number.isInteger(x.three)?Math.max(0,Math.round(x.three)):0;
+  one=Math.max(0,Math.min(n,one));
+  three=Math.max(0,Math.min(n-one,three));
+  let two=Number.isInteger(x.two)?Math.max(0,Math.round(x.two)):Math.max(0,n-one-three);
+  two=Math.max(0,Math.min(n-one-three,two));
+  const pc=v=>n?Math.round(v/n*100):null;
+  const putts=Number.isFinite(x.putts)?x.putts:one+two*2+three*3;
+  return {n,one,two,three,putts,onePct:pc(one),twoPct:pc(two),threePct:pc(three)};
+}
+function putterSelStats(){
+  const idxs=Array.from(putterSel).filter(i=>Number.isInteger(i)&&i>=0&&i<putterHist.length);
+  if(!idxs.length)return null;
+  let games=0,holes=0,putts=0,one=0,two=0,three=0,rated=0,s1=0,s2=0,s3=0;
+  for(const i of idxs){
+    const s=putterRecStats(putterHist[i]);
+    if(!s.n)continue;
+    games++; holes+=s.n; putts+=s.putts; one+=s.one; two+=s.two; three+=s.three;
+    rated++; s1+=s.onePct; s2+=s.twoPct; s3+=s.threePct;
+  }
+  if(!games)return null;
+  const rd=(v,d)=>v==null?null:Math.round(v*Math.pow(10,d))/Math.pow(10,d);
+  return {games,holes,putts,one,two,three,
+    gamePutts:rd(putts/games,1),
+    holePutts:rd(putts/holes,2),
+    onePct:Math.round(one/holes*100),
+    twoPct:Math.round(two/holes*100),
+    threePct:Math.round(three/holes*100),
+    avgOne:rated?Math.round(s1/rated):null,
+    avgTwo:rated?Math.round(s2/rated):null,
+    avgThree:rated?Math.round(s3/rated):null};
+}
 function putterBandStats(key){
   const s={n:0,putts:0,one:0,avg:null};
   for(const h of putter.holes){
@@ -325,7 +389,10 @@ function putterPage(){
   const bands=PUT_BANDS.map(([k,label])=>{const s=putterBandStats(k);return `<div class="putband"><b>${label}</b><span class="v">${s.n?s.avg.toFixed(1):'—'}</span><span class="v">${s.n?s.one:'—'}</span><span class="k">${s.n?s.n+'/18':'—'}</span></div>`}).join('');
   const allSel=putterHist.length>0&&putterSel.size===putterHist.length;
   const putbar=putterHist.length?`<div class="putbar"><label class="putall"><input type="checkbox" id="putAll" class="putck" ${allSel?'checked':''} aria-label="연습 기록 전체 선택 또는 해제">전체 선택 / 해제${putterSel.size?' · '+putterSel.size+'건':''}</label><button class="btn danger putdel" data-pact="deleteSel" ${putterSel.size?'':'disabled'}>선택 삭제 (${putterSel.size})</button></div>`:'';
-  const hist=putterHist.length?putterHist.map((x,i)=>`<div class="history-item putsel"><input type="checkbox" class="putck" data-hsel="${i}" ${putterSel.has(i)?'checked':''} aria-label="${i+1}번째 연습 기록 선택"><div style="min-width:0"><b>${esc(x.date)}</b><div class="sub">${esc(putterRange(x.filter).label)} ${esc(putterRange(x.filter).desc)} · ${x.n}홀 · ${x.three||0}홀 3퍼트 이상</div></div><div class="result">${x.putts}<div class="sub">1퍼트 ${x.oneRate==null?'—':x.oneRate+'%'}</div></div></div>`).join(''):'<div class="empty">저장된 연습 기록이 없습니다.</div>';
+  const pctTag=v=>v==null?'—':v+'%';
+  const sel=putterSelStats();
+  const summary=putterHist.length?`<div class="putsum"><div class="putsumhead"><b>선택한 연습 평균</b><span>${sel?`${sel.games}게임 · ${sel.holes}홀`:'0게임 · 체크 전'}</span></div>${sel?`<div class="putpcts two"><div><small>게임당 평균 퍼트</small><b>${sel.gamePutts==null?'—':sel.gamePutts.toFixed(1)}</b><em>${sel.putts}퍼트 합계</em></div><div><small>홀당 평균 퍼트</small><b>${sel.holePutts==null?'—':sel.holePutts.toFixed(2)}</b><em>${sel.holes}홀 기준</em></div></div><div class="putpcts three"><div class="one"><small>1퍼트</small><b>${pctTag(sel.onePct)}</b><em>게임 평균 ${pctTag(sel.avgOne)}</em></div><div><small>2퍼트</small><b>${pctTag(sel.twoPct)}</b><em>게임 평균 ${pctTag(sel.avgTwo)}</em></div><div class="three"><small>3퍼트+</small><b>${pctTag(sel.threePct)}</b><em>게임 평균 ${pctTag(sel.avgThree)}</em></div></div>`:'<div class="sub">기록을 체크하면 선택한 게임의 평균(1·2·3퍼트 %)이 표시됩니다</div>'}<div class="putquick"><button data-pact="quickSel" data-v="5">최근 5게임</button><button data-pact="quickSel" data-v="all">전체</button></div></div>`:'';
+  const hist=putterHist.length?putterHist.map((x,i)=>{const s=putterRecStats(x);return `<div class="history-item putsel putrec"><input type="checkbox" class="putck" data-hsel="${i}" ${putterSel.has(i)?'checked':''} aria-label="${i+1}번째 연습 기록 선택"><div style="min-width:0"><div class="putrec-top"><b>${esc(x.date)}</b><span class="putrec-putts">${s.putts}<span class="u">퍼트</span></span></div><div class="sub">${esc(putterRange(x.filter).label)} ${esc(putterRange(x.filter).desc)} · ${s.n}홀</div><div class="putpcts cmp"><div class="one"><small>1퍼트</small><b>${pctTag(s.onePct)}</b></div><div><small>2퍼트</small><b>${pctTag(s.twoPct)}</b></div><div class="three"><small>3퍼트+</small><b>${pctTag(s.threePct)}</b></div></div></div></div>`}).join(''):'<div class="empty">저장된 연습 기록이 없습니다.</div>';
   const distBox=h.dist==null
     ?`<div class="putdist none"><small>${cur+1}번 홀 목표 거리</small><b>거리를 먼저 생성하세요</b><span>새 게임을 누르면 18홀 거리가 만들어집니다</span></div>`
     :`<div class="putdist"><small>${cur+1}번 홀 목표 거리</small><b>${putterDist(h.dist)}</b><span>${h.putts==null?'아직 기록 없음':h.putts+'퍼트 기록됨'}</span></div>`;
@@ -334,7 +401,7 @@ function putterPage(){
   +card(`<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">거리 범위</h3><span class="sub">18홀 랜덤 배정</span></div><div class="opts">${filterBtns}</div><button class="btn primary full" data-pact="new" style="margin-top:11px">새 게임 · 18홀 거리 생성</button><div class="hint" style="margin-top:11px">선택한 범위에서 0.5m 단위로 18홀 거리를 무작위 배정합니다. 거리와 퍼트 수는 이 기기에만 저장되고 라운드 기록과 섞이지 않습니다.</div>`)
   +card(`<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">홀 진행</h3><span class="sub">${cur+1}번 홀</span></div><div class="holes">${chips}</div><div class="putlegend"><span><i></i>기록 완료</span><span><i class="now"></i>현재 홀</span><span><i class="none"></i>미기록</span></div>${distBox}<div class="putsplit"><button class="btn soft" data-pact="reroll">거리 다시 뽑기</button><button class="btn" data-pact="clearHole" ${h.putts==null?'disabled':''}>이 홀 기록 지우기</button></div><div class="sectionhead">퍼트 수 기록</div><div class="putacts">${[1,2,3,4].map(n=>`<button data-pact="putts" data-v="${n}" class="${h.putts===n?'selected':''}" aria-pressed="${h.putts===n}" aria-label="${cur+1}번 홀 ${n}퍼트">+${n}</button>`).join('')}</div><div class="sub" style="margin-top:9px">${h.dist==null?'먼저 새 게임으로 거리를 생성하세요.':'퍼트 수를 누르면 기록되고 다음 미기록 홀로 넘어갑니다.'}</div><div class="putsplit" style="margin-top:10px"><button class="btn soft" data-pact="prev" ${cur===0?'disabled':''}>‹ 이전 홀</button><button class="btn soft" data-pact="next" ${cur===17?'disabled':''}>다음 홀 ›</button></div>`)
   +card(`<h3>거리대별 성공 현황</h3><div class="puthead"><span>거리대</span><span>평균 퍼트</span><span>1퍼트</span><span>기록 홀</span></div>${bands}<div class="sub" style="margin-top:9px">기록한 홀만 집계 · 평균은 홀당 퍼트 수</div>`)
-  +card(`<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">최근 연습 기록</h3><span class="sub">${putter.savedAt?'저장 '+esc(putter.savedAt):'저장 전'}</span></div><div class="putsplit"><button class="btn primary" data-pact="saveSession">연습 기록 저장</button><button class="btn danger" data-pact="reset">초기화</button></div><div class="putlist" style="margin-top:6px">${putbar}${hist}</div>`);
+  +card(`<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">최근 연습 기록</h3><span class="sub">${putter.savedAt?'저장 '+esc(putter.savedAt):'저장 전'}</span></div><div class="putsplit"><button class="btn primary" data-pact="saveSession">연습 기록 저장</button><button class="btn danger" data-pact="reset">초기화</button></div><div class="putlist" style="margin-top:6px">${putbar}${summary}${hist}</div>`);
 }
 $('main').addEventListener('click',e=>{
   const b=e.target.closest('[data-pact]');
@@ -346,6 +413,12 @@ $('main').addEventListener('click',e=>{
     else if(act==='next')putter.cur=Math.min(17,cur+1);
     else putter.filter=PUT_RANGES[v]?v:'all';
     putterPersist(); render(); return;
+  }
+  if(act==='quickSel'){
+    putterSel.clear();
+    if(v==='all')putterHist.forEach((_,i)=>putterSel.add(i));
+    else{const n=Math.max(0,Math.min(Number(v)||0,putterHist.length));for(let i=0;i<n;i++)putterSel.add(i)}
+    render(); return;
   }
   if(act==='new'){
     if(putterTotals().n>0&&!confirm('지금 연습 기록을 지우고 새 게임을 시작할까요?'))return;
@@ -366,7 +439,7 @@ $('main').addEventListener('click',e=>{
   else if(act==='saveSession'){
     const tt=putterTotals();
     if(!tt.n){notify('기록된 홀이 없습니다.');return}
-    putterHist.unshift({date:today(),n:tt.n,putts:tt.putts,oneRate:Math.round(tt.one/tt.n*100),three:tt.three,filter:putter.filter});
+    putterHist.unshift({date:today(),n:tt.n,putts:tt.putts,one:tt.one,two:Math.max(0,tt.n-tt.one-tt.three),three:tt.three,oneRate:Math.round(tt.one/tt.n*100),twoRate:Math.round(Math.max(0,tt.n-tt.one-tt.three)/tt.n*100),filter:putter.filter});
     if(putterHist.length>20)putterHist=putterHist.slice(0,20);
     putterSel.clear();
     putter.savedAt=today();
