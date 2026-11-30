@@ -58,7 +58,7 @@
 .gmark span:last-child{color:var(--muted)}
 @media(max-width:440px){.gbox b{font-size:30px}}
 </style>
-</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.4</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.4 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
+</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.5</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.5 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <script>
 'use strict';
 const KEY='pinhunter.harang.v1', OLD_KEY='pinhunter.rahee.v1', $=id=>document.getElementById(id), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=v=>v===''||v==null?null:Number(v), validNum=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max, fmt=v=>v==null?'—':String(v), signed=v=>v==null?'—':v===0?'E':v>0?'+'+v:String(v), pct=(a,b)=>b?Math.round(a/b*100)+'%':'—', avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*10)/10:null, sum=a=>a.reduce((s,v)=>s+v,0), clubs=['D','3W','5W','4UT','5UT','5I','6I','7I','8I','9I','PW','46°','50°','56°','기타'], miss=['왼쪽','오른쪽','짧음','김','정확','기타'], causes=['거리 판단','방향·정렬','스윙','클럽 선택','퍼팅 거리감','퍼팅 라인','멘탈·루틴','코스 전략','기타'];
@@ -560,7 +560,7 @@ function chosung(s){
 function courseLabel(n){return (COURSE_KEEP.test(n)||/CC$|GC$/.test(n))?n:n+'CC'}
 function myCourses(){
   const s=[];
-  for(const r of [db.current,...db.rounds])if(r&&typeof r.course==='string'&&r.course.trim()&&!s.includes(r.course.trim()))s.push(r.course.trim());
+  for(const r of db.rounds)if(r&&typeof r.course==='string'&&r.course.trim()&&!s.includes(r.course.trim()))s.push(r.course.trim());
   return s;
 }
 function courseScore(q,label,region,own){
@@ -596,7 +596,15 @@ function acRender(input){
   const list=input.parentElement.querySelector('.aclist');
   if(!list)return;
   const q=input.value;
-  const items=q.trim()?courseSuggest(q):myCourses().slice(0,8).map(n=>({label:n,region:'내 기록',own:true}));
+  if(!q.trim()){
+    const own=myCourses().slice(0,8);
+    if(!own.length){acHide(input);return}
+    list.innerHTML=own.map((n,i)=>'<button type="button" data-course-pick="'+esc(n)+'" role="option" class="acopt'+(i===0?' sel':'')+'"><span>'+esc(n)+'</span><span class="rg own">내 기록</span></button>').join('');
+    list.hidden=false;
+    input.setAttribute('aria-expanded','true');
+    return;
+  }
+  const items=courseSuggest(q);
   if(!items.length){
     list.innerHTML='<div class="acempty">일치하는 골프장이 없습니다. 입력한 이름 그대로 저장됩니다.</div>';
   }else{
@@ -611,8 +619,10 @@ function acPick(btn){
   const label=btn.dataset.coursePick||'';
   input.value=label;
   updateField(input);
-  acHide(input);
+  input.dataset.skip='1';
   input.focus();
+  acHide(input);
+  if(input.dataset)delete input.dataset.skip;
 }
 function acKey(e){
   const input=e.target;
@@ -628,7 +638,7 @@ function acKey(e){
   else if(e.key==='Escape'){e.preventDefault();acHide(input)}
 }
 $('main').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ac)acRender(e.target)});
-$('main').addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ac)acRender(e.target)});
+$('main').addEventListener('focusin',e=>{if(!(e.target.dataset&&e.target.dataset.ac))return;if(e.target.dataset.skip){delete e.target.dataset.skip;return}acRender(e.target)});
 $('main').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.ac)acKey(e)});
 $('main').addEventListener('focusout',e=>{
   const input=e.target;
