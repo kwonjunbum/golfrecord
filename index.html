@@ -63,7 +63,33 @@
 .tgps-fine{margin-top:6px;font-size:10.5px;font-weight:700;color:#7b9186;line-height:1.5}
 @media(max-width:440px){.tgps-btns button{font-size:12.5px}}
 </style>
-</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.7</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.7 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<style>
+/* ---------- 홀 기록 · 음성 인식 입력 (V1.8) ---------- */
+.vcard{background:linear-gradient(172deg,#f4fbf6,#fff 45%);border-color:#c8e0d1}
+.vcard h3{margin-bottom:6px}
+.v-ex{margin:0 0 2px!important}
+.v-status{margin:10px 0 6px;font-size:13px;font-weight:800;color:#3c5f50;background:#eef6f0;border:1px solid #d5e7db;border-radius:12px;padding:10px 11px;line-height:1.55}
+.v-status.on{background:#e4f3e9;border-color:#b2dcc0;color:#0f5c3b}
+.v-status.err{background:#fff4dc;border-color:#e7cc94;color:#76541d}
+.v-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f8a5d;margin-right:7px;animation:vdot 1.1s infinite ease-in-out}
+@keyframes vdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
+.v-wave{display:flex;align-items:flex-end;gap:3px;height:32px;margin:6px 0 8px}
+.v-wave i{flex:1;background:linear-gradient(#3ba375,#1c7a52);border-radius:3px;height:20%;animation:vwave 1s infinite ease-in-out}
+.v-wave i:nth-child(3n){animation-delay:.18s}
+.v-wave i:nth-child(3n+1){animation-delay:.34s}
+.v-wave i:nth-child(2n){animation-delay:.5s}
+@keyframes vwave{0%,100%{height:16%}50%{height:100%}}
+.v-live{margin:8px 0 2px;font-size:14px;line-height:1.5;min-height:22px;color:#2f5445;font-weight:750;overflow-wrap:anywhere}
+.v-live b{font-weight:850;color:#0f4c33}
+.v-live .v-dim{color:#8a9c93;font-weight:600;font-size:12.5px}
+.v-cur{display:inline-block;width:2px;height:15px;background:#1f8a5d;vertical-align:-3px;margin-left:1px;animation:vdot .9s infinite}
+.v-chip{display:inline-block;background:#e2f1e8;color:#10553a;border:1px solid #b7dcc6;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:850;margin:0 5px 5px 0}
+.v-applied{margin:10px 0 2px;padding:10px 11px;border-radius:12px;background:#f1f8f3;border:1px dashed #bfd9c9}
+.v-fallback{margin:12px 0 0;padding:11px 11px 3px;border-radius:12px;background:#f7faf8;border:1px solid #dcebe1}
+.v-note{margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.65;color:#7b9186;font-weight:700}
+@media(prefers-reduced-motion:reduce){.v-wave i,.v-dot,.v-cur{animation:none!important}.v-wave i{height:45%}}
+</style>
+</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.8</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.8 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <script>
 'use strict';
 const KEY='pinhunter.harang.v1', OLD_KEY='pinhunter.rahee.v1', $=id=>document.getElementById(id), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=v=>v===''||v==null?null:Number(v), validNum=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max, fmt=v=>v==null?'—':String(v), signed=v=>v==null?'—':v===0?'E':v>0?'+'+v:String(v), pct=(a,b)=>b?Math.round(a/b*100)+'%':'—', avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*10)/10:null, sum=a=>a.reduce((s,v)=>s+v,0), clubs=['D','3W','5W','4UT','5UT','5I','6I','7I','8I','9I','PW','46°','50°','56°','기타'], miss=['왼쪽','오른쪽','짧음','김','정확','기타'], causes=['거리 판단','방향·정렬','스윙','클럽 선택','퍼팅 거리감','퍼팅 라인','멘탈·루틴','코스 전략','기타'];
@@ -77,7 +103,7 @@ function save(){try{const snapshot=JSON.stringify(db);localStorage.setItem(KEY,s
 let timer;function notify(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(timer);timer=setTimeout(()=>e.style.display='none',3200)}
 const tabs=[['home','홈'],['round','홀 기록'],['score','스코어카드'],['stats','경기 통계'],['train','훈련'],['putter','퍼터 연습'],['history','지난 기록'],['batch','18홀 입력'],['routineBatch','루틴 일괄'],['edu','루틴 교육'],['forms','기록지'],['data','백업']];
 function go(t){tab=t;render();window.scrollTo({top:0,behavior:'instant'})}
-function render(){ ext(); $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');$('main').innerHTML=({home:homePage,round:roundPage,score:scorePage,stats:stats14,train:trainingPage,history:historyPage,batch:batchRound14,routineBatch:batchRoutine14,edu:eduPage14,forms:printPage14,data:dataPage,putter:putterPage})[tab]();$('storageBadge').textContent=storageOK?'● 기기 저장':'⚠ 저장 불가';if(tab==='train'&&trainType==='시합 루틴')updateRoutinePreview()}
+function render(){ if(tab!=='round'&&voiceWant)voiceStop(true); ext(); $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');$('main').innerHTML=({home:homePage,round:roundPage,score:scorePage,stats:stats14,train:trainingPage,history:historyPage,batch:batchRound14,routineBatch:batchRoutine14,edu:eduPage14,forms:printPage14,data:dataPage,putter:putterPage})[tab]();$('storageBadge').textContent=storageOK?'● 기기 저장':'⚠ 저장 불가';if(tab==='train'&&trainType==='시합 루틴')updateRoutinePreview()}
 function holeError(h){if(![3,4,5].includes(h.par))return '파를 선택하세요.';if(!Number.isInteger(h.score)||!validNum(h.score,1,30))return '총 타수를 1~30 사이 정수로 입력하세요.';if(!Number.isInteger(h.putts)||!validNum(h.putts,0,h.score-1))return '퍼트 수는 총 타수보다 작아야 합니다.';if(!Number.isInteger(h.on)||!validNum(h.on,0,h.score))return '온그린 타수를 입력하세요. 칩인 등 그린에 올라가지 않은 경우 0을 선택하세요.';if(h.on===0&&h.putts!==0)return '온그린 없음(0)은 퍼트 0일 때만 가능합니다.';if(h.on>0&&h.on+h.putts>h.score)return '온그린 타수 + 퍼트 수가 총 타수보다 큽니다.';if(h.penalty!=null&&(!Number.isInteger(h.penalty)||!validNum(h.penalty,0,h.score-1)))return '벌타 수를 확인하세요.';for(const [k,max] of [['teeDistance',500],['approachDistance',500],['firstPutt',100]])if(h[k]!=null&&!validNum(h[k],0,max))return '거리 입력 범위를 확인하세요.';if(h.putts===0&&h.firstPutt!=null)return '퍼트가 0이면 첫 퍼팅 거리를 비워주세요.';return ''}
 const isGir=h=>h.on>0?h.on<=h.par-2:(h.putts===0&&h.score<=h.par-2);
 function metrics(holes){const a=holes.filter(h=>h.done), fw=a.filter(h=>h.par!==3&&h.land&&h.land!=='기록 제외'), fair=fw.filter(h=>h.land==='페어웨이'), gir=a.filter(isGir), ng=a.filter(h=>!isGir(h)), ud=a.filter(h=>['성공','실패'].includes(h.ud)), pen=a.filter(h=>h.penalty!=null);return {n:a.length,score:sum(a.map(h=>h.score)),par:sum(a.map(h=>h.par)),putts:sum(a.map(h=>h.putts)),fw:fair.length,fwN:fw.length,fwEligible:a.filter(h=>h.par!==3).length,gir:gir.length,scr:ng.filter(h=>h.score<=h.par).length,scrN:ng.length,ud:ud.filter(h=>h.ud==='성공').length,udN:ud.length,three:a.filter(h=>h.putts>=3).length,one:a.filter(h=>h.putts===1).length,bird:a.filter(h=>h.score<h.par).length,parBetter:a.filter(h=>h.score<=h.par).length,pen:sum(pen.map(h=>h.penalty)),penN:pen.length,drive:avg(a.filter(h=>h.teeClub==='D'&&h.teeDistance!=null).map(h=>h.teeDistance)),first:avg(a.filter(h=>h.firstPutt!=null).map(h=>h.firstPutt))}}
@@ -88,7 +114,7 @@ function select(k,arr,v,scope='h'){return `<select data-scope="${scope}" data-k=
 function inp(k,v,scope='h',type='text',ph='',extra=''){return `<input type="${type}" data-scope="${scope}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" ${extra}>`}
 function count(k,v,min,max){return `<div class="counter"><button data-act="step" data-k="${k}" data-v="-1" aria-label="${k} 감소">−</button>${inp(k,v,'h','number','—',`min="${min}" max="${max}" step="1" inputmode="numeric"`)}<button data-act="step" data-k="${k}" data-v="1" aria-label="${k} 증가">+</button></div>`}
 function field(l,s){return `<div class="field"><label>${l}</label>${s}</div>`}
-function roundPage(){let r=db.current,h=r.holes[r.hole],m=metrics(r.holes);return title('라운드 기록',`<span class="tag">${m.n}/18 홀 완료</span>`)+card(`<div class="grid g2">${field('날짜',inp('date',r.date,'r','date'))}${field('골프장',courseInput(r.course))}${field('경기 구분',select('type',['연습 라운드','대회','전지훈련'],r.type,'r'))}${field('대회명 / 라운드',inp('event',r.event,'r','text','선택 입력'))}</div>${field('티 위치 / 코스',inp('tee',r.tee,'r','text','예: 레이디 티 · OUT / IN'))}${kpis(m)}`)+card(`<div class="holes">${r.holes.map((a,i)=>`<button class="${i===r.hole?'now':a.done?'done':''}" data-act="hole" data-v="${i}">${i+1}${a.done?' ✓':''}</button>`).join('')}</div><div class="holehead">${button('‹ 이전','prev','','soft')}<div><strong>${r.hole+1}번 홀</strong><div class="sub">${h.done?'기록 완료':'입력 중'} · ${h.par?'Par '+h.par:'파 미선택'}</div></div>${button('다음 ›','next','','soft')}</div>`)+card(`<h3>01 · 기본 기록 <span class="tag">필수</span></h3>${field('파 (Par)',opts('par',[3,4,5],h.par))}<div class="grid g2">${field('총 타수',count('score',h.score,1,30))}${field('퍼트 수',count('putts',h.putts,0,29))}</div>${field('온그린까지 타수 (최초 그린 적중)',count('on',h.on,0,30))}<div class="sub">벌타를 포함한 누적 타수. 칩인·홀인원 등 그린에 올라가지 않고 홀아웃한 경우 0. 규정 타수 이내 홀아웃은 GIR로 처리합니다.</div>`)+card(`<h3>02 · 티샷 / 세컨드 샷 <span class="tag">선택</span></h3>${field('티샷 클럽',select('teeClub',clubs,h.teeClub))}${field('티샷 방향',opts('dir',['왼쪽','중앙','오른쪽'],h.dir))}${h.par===3?'<div class="sub">Par 3는 페어웨이 적중률 집계에서 제외됩니다.</div>':field('티샷 착지',opts('land',['페어웨이','러프','벙커','OB','해저드','기타'],h.land))}${teeGpsBox(h,r.hole)}<div class="grid g2">${field('티샷 거리 (m)',inp('teeDistance',h.teeDistance,'h','number','선택','min="0" max="500" step="0.1"'))}${field('그린 공략 잔여 거리 (m)',inp('approachDistance',h.approachDistance,'h','number','선택','min="0" max="500" step="0.1"'))}${field('그린 공략 클럽',select('approachClub',clubs,h.approachClub))}${field('그린 공략 결과',select('approachMiss',miss,h.approachMiss))}</div>`)+card(`<h3>03 · 숏게임 / 경기 운영 <span class="tag">선택</span></h3><div class="grid g2">${field('첫 퍼팅 거리 (m)',inp('firstPutt',h.firstPutt,'h','number','선택','min="0" max="100" step="0.1"'))}${field('벌타 수',count('penalty',h.penalty,0,29))}</div>${field('업앤다운 (그린 주변 2타 이내 홀아웃)',opts('ud',['성공','실패','기회 없음'],h.ud))}${field('주요 미스 원인',select('cause',causes,h.cause))}${field('홀 메모',`<textarea data-scope="h" data-k="note" placeholder="판단, 루틴, 미스샷 이후 대응 등">${esc(h.note)}</textarea>`)}<div class="sub">선택 항목은 모르면 비워두세요. 입력된 항목만 해당 통계의 분모에 반영됩니다.</div>`)+`<div class="fixedbar"><div class="grid g2">${button('홀 기록 확정','commit','','primary')}${button('스코어카드 보기','tab','score','soft')}</div></div>`+card(`<h3>라운드 종료</h3><div class="sub">18홀을 모두 확정한 후 저장하면 지난 기록에 추가됩니다. 9홀 또는 중단 경기 기록도 별도 저장할 수 있습니다.</div><div class="row" style="margin-top:10px">${button('라운드 저장','finish','','primary')}${button('새 라운드','new','','soft')}${button('18홀 일괄 입력','tab','batch')}</div>`)}
+function roundPage(){let r=db.current,h=r.holes[r.hole],m=metrics(r.holes);return title('라운드 기록',`<span class="tag">${m.n}/18 홀 완료</span>`)+voiceCard()+card(`<div class="grid g2">${field('날짜',inp('date',r.date,'r','date'))}${field('골프장',courseInput(r.course))}${field('경기 구분',select('type',['연습 라운드','대회','전지훈련'],r.type,'r'))}${field('대회명 / 라운드',inp('event',r.event,'r','text','선택 입력'))}</div>${field('티 위치 / 코스',inp('tee',r.tee,'r','text','예: 레이디 티 · OUT / IN'))}${kpis(m)}`)+card(`<div class="holes">${r.holes.map((a,i)=>`<button class="${i===r.hole?'now':a.done?'done':''}" data-act="hole" data-v="${i}">${i+1}${a.done?' ✓':''}</button>`).join('')}</div><div class="holehead">${button('‹ 이전','prev','','soft')}<div><strong>${r.hole+1}번 홀</strong><div class="sub">${h.done?'기록 완료':'입력 중'} · ${h.par?'Par '+h.par:'파 미선택'}</div></div>${button('다음 ›','next','','soft')}</div>`)+card(`<h3>01 · 기본 기록 <span class="tag">필수</span></h3>${field('파 (Par)',opts('par',[3,4,5],h.par))}<div class="grid g2">${field('총 타수',count('score',h.score,1,30))}${field('퍼트 수',count('putts',h.putts,0,29))}</div>${field('온그린까지 타수 (최초 그린 적중)',count('on',h.on,0,30))}<div class="sub">벌타를 포함한 누적 타수. 칩인·홀인원 등 그린에 올라가지 않고 홀아웃한 경우 0. 규정 타수 이내 홀아웃은 GIR로 처리합니다.</div>`)+card(`<h3>02 · 티샷 / 세컨드 샷 <span class="tag">선택</span></h3>${field('티샷 클럽',select('teeClub',clubs,h.teeClub))}${field('티샷 방향',opts('dir',['왼쪽','중앙','오른쪽'],h.dir))}${h.par===3?'<div class="sub">Par 3는 페어웨이 적중률 집계에서 제외됩니다.</div>':field('티샷 착지',opts('land',['페어웨이','러프','벙커','OB','해저드','기타'],h.land))}${teeGpsBox(h,r.hole)}<div class="grid g2">${field('티샷 거리 (m)',inp('teeDistance',h.teeDistance,'h','number','선택','min="0" max="500" step="0.1"'))}${field('그린 공략 잔여 거리 (m)',inp('approachDistance',h.approachDistance,'h','number','선택','min="0" max="500" step="0.1"'))}${field('그린 공략 클럽',select('approachClub',clubs,h.approachClub))}${field('그린 공략 결과',select('approachMiss',miss,h.approachMiss))}</div>`)+card(`<h3>03 · 숏게임 / 경기 운영 <span class="tag">선택</span></h3><div class="grid g2">${field('첫 퍼팅 거리 (m)',inp('firstPutt',h.firstPutt,'h','number','선택','min="0" max="100" step="0.1"'))}${field('벌타 수',count('penalty',h.penalty,0,29))}</div>${field('업앤다운 (그린 주변 2타 이내 홀아웃)',opts('ud',['성공','실패','기회 없음'],h.ud))}${field('주요 미스 원인',select('cause',causes,h.cause))}${field('홀 메모',`<textarea data-scope="h" data-k="note" placeholder="판단, 루틴, 미스샷 이후 대응 등">${esc(h.note)}</textarea>`)}<div class="sub">선택 항목은 모르면 비워두세요. 입력된 항목만 해당 통계의 분모에 반영됩니다.</div>`)+`<div class="fixedbar"><div class="grid g2">${button('홀 기록 확정','commit','','primary')}${button('스코어카드 보기','tab','score','soft')}</div></div>`+card(`<h3>라운드 종료</h3><div class="sub">18홀을 모두 확정한 후 저장하면 지난 기록에 추가됩니다. 9홀 또는 중단 경기 기록도 별도 저장할 수 있습니다.</div><div class="row" style="margin-top:10px">${button('라운드 저장','finish','','primary')}${button('새 라운드','new','','soft')}${button('18홀 일괄 입력','tab','batch')}</div>`)}
 // A hole-out without a green landing still counts as GIR if achieved in regulation.
 function scoreTable(r,start){const a=r.holes.slice(start,start+9),m=metrics(a),rows=[['파',h=>h.par??'—',m.n?m.par:'—'],['스코어',h=>h.done?signed(h.score-h.par):'—',m.n?signed(m.score-m.par):'—'],['타수',h=>h.done?h.score:'—',m.n?m.score:'—'],['티샷 방향',h=>h.done?h.dir||'—':'—',''],['착지',h=>h.done&&h.par!==3?h.land||'—':'—',`${m.fw}/${m.fwN}`],['온그린',h=>h.done?h.on===0?'홀아웃':h.on:'—',`${m.gir}/${m.n}`],['퍼트',h=>h.done?h.putts:'—',m.n?m.putts:'—'],['벌타',h=>h.done?h.penalty??'—':'—',m.penN?m.pen:'—']];return `<div class="sectionhead">${start?'후반 IN · 10–18홀':'전반 OUT · 1–9홀'} <span class="sub">${m.n?`${m.score}타 / ${signed(m.score-m.par)}`:''}</span></div><div class="tablewrap"><table><thead><tr><th>홀</th>${a.map((h,i)=>`<th>${start+i+1}</th>`).join('')}<th>${start?'IN':'OUT'}</th></tr></thead><tbody>${rows.map(([l,f,t])=>`<tr><td>${l}</td>${a.map(h=>`<td class="${l==='스코어'&&h.done?h.score<h.par?'negative':h.score>h.par?'positive':'' :''}">${esc(f(h))}</td>`).join('')}<td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`}
 function metricCards(m){return `<div class="grid g3">${stat('페어웨이 적중률',pct(m.fw,m.fwN),`${m.fw}/${m.fwN} · 대상 ${m.fwEligible}`)}${stat('GIR',pct(m.gir,m.n),`${m.gir}/${m.n}홀`)}${stat('스크램블링',pct(m.scr,m.scrN),`${m.scr}/${m.scrN} · GIR 실패 홀`)}${stat('업앤다운',pct(m.ud,m.udN),`${m.ud}/${m.udN}회`)}${stat('3퍼트율',pct(m.three,m.n),`${m.three}/${m.n}홀`)}${stat('1퍼트율',pct(m.one,m.n),`${m.one}/${m.n}홀`)}${stat('파 이상',pct(m.parBetter,m.n),`${m.parBetter}/${m.n}홀`)}${stat('평균 드라이버',m.drive==null?'—':m.drive+'m','거리 입력 홀만')}${stat('총 벌타',m.penN?m.pen:'—',`${m.penN}/${m.n}홀 기록`)}</div>`}
@@ -395,6 +421,258 @@ function gpsErrText(err){
   if(!navigator.geolocation)return '이 브라우저는 위치 기능을 지원하지 않습니다.';
   return '위치를 가져오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 }
+
+/* ---------- 홀 기록 · 음성 인식 입력 (V1.8) ---------- */
+const VK_DIG={영:0,공:0,일:1,이:2,삼:3,사:4,오:5,육:6,칠:7,팔:8,구:9,한:1,두:2,세:3,네:4,원:1,투:2,열:10,스물:20,서른:30,마흔:40,쉰:50,예순:60,일흔:70,여든:80,아흔:90};
+const VK_UNIT={십:10,백:100,천:1000};
+const VK_NUM='(?:\\d+(?:\\.\\d+)?|[영공일이삼사오육칠팔구한두세네하나둘셋넷원투다섯여섯일곱여덟아홉쓰리스리포파이브열스물서른마흔쉰예순일흔여든아흔십백천]+)';
+const VK_REL={'-3':'트리플보기','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블보기','3':'트리플보기'};
+function koNumber(v){
+  let s=String(v==null?'':v).replace(/[\s,]/g,'');
+  if(!s)return null;
+  if(/^\d+(\.\d+)?$/.test(s))return Number(s);
+  s=s.replace(/하나/g,'1').replace(/둘/g,'2').replace(/셋/g,'3').replace(/넷/g,'4').replace(/다섯/g,'5').replace(/여섯/g,'6').replace(/일곱/g,'7').replace(/여덟/g,'8').replace(/아홉/g,'9').replace(/쓰리|스리/g,'3').replace(/파이브/g,'5');
+  let total=0,last=0,any=false;
+  for(const ch of s){
+    if(/\d/.test(ch)){last=Number(ch);any=true}
+    else if(VK_UNIT[ch]!=null){total+=(last||1)*VK_UNIT[ch];last=0;any=true}
+    else if(VK_DIG[ch]!=null){const d=VK_DIG[ch];if(d>=10)total+=d;else last=d;any=true}
+    else if(/[a-z]/.test(ch))continue;
+    else return any?total+last:null;
+  }
+  return any?total+last:null;
+}
+/* 음성·텍스트 공용 파서: 말한 문장 → 홀 기록 필드 */
+function parseHoleSpeech(raw){
+  const out={fields:{},commands:[],guide:[],chips:[],hole:null,scoreRel:null,leftover:''};
+  let t=' '+String(raw==null?'':raw).toLowerCase().replace(/[,、·!?]/g,' ')+' ';
+  t=t.replace(/\s+/g,' ');
+  const chip=(a,b)=>out.chips.push(a+' → '+b);
+  /* 명령 */
+  if(/확정|커밋/.test(t)){out.commands.push('commit');t=t.replace(/확정|커밋/g,' ')}
+  if(/초기화|리셋/.test(t)){out.commands.push('reset');t=t.replace(/초기화|리셋/g,' ')}
+  if(/되돌려|되돌리기|되돌|취소|무르기|무르|다시/.test(t)){out.commands.push('undo');t=t.replace(/되돌려|되돌리기|되돌|취소|무르기|무르|다시/g,' ')}
+  /* 홀 지정 */
+  let m=t.match(new RegExp('('+VK_NUM+')\\s*번\\s*째?\\s*홀'));
+  if(!m)m=t.match(new RegExp('('+VK_NUM+')\\s*홀(?!\\s*(?:기록|메모|입력))'));
+  if(m){const n=koNumber(m[1]);if(n!=null&&n>=1&&n<=18){out.hole=n-1;chip('홀',n+'번 홀');t=t.replace(m[0],' ')}else out.guide.push('홀 번호는 1~18 사이로 말해 주세요.')}
+  else if(/다음\s*홀/.test(t)){out.hole='next';chip('홀','다음 홀');t=t.replace(/다음\s*홀/g,' ')}
+  else if(/(?:이전|앞)\s*홀/.test(t)){out.hole='prev';chip('홀','이전 홀');t=t.replace(/(?:이전|앞)\s*홀/g,' ')}
+  /* 파 */
+  if(/파이브|five/.test(t)){out.fields.par=5;chip('파','Par 5');t=t.replace(/파이브|five/g,' ')}
+  else{
+    m=t.match(new RegExp('(?:파|par)\\s*('+VK_NUM+')'));
+    if(m){const n=koNumber(m[1]);if([3,4,5].indexOf(n)>=0){out.fields.par=n;chip('파','Par '+n);t=t.replace(m[0],' ')}else out.guide.push('파는 3·4·5 중 하나로 말해 주세요.')}
+  }
+  /* 티샷 거리 */
+  let d=t.match(new RegExp('(?:드라이버|티\\s*샷|티샷거리|driver)\\s*('+VK_NUM+')\\s*(미터|메터|야드|yards?|yd|m)?'));
+  if(!d)d=t.match(new RegExp('('+VK_NUM+')\\s*(미터|메터|야드|yards?|yd|m)'));
+  if(d){
+    const n=koNumber(d[1]),u=(d[2]||'').trim(),yd=/^(?:야드|yard|yd)/.test(u);
+    if(n!=null&&n>0&&n<=500){
+      const val=yd?Math.round(n*0.9144):Math.round(n*10)/10;
+      out.fields.teeDistance=val;chip('티샷 거리',val+'m'+(yd?' ('+n+'야드)':''));
+      if(/드라이버|driver/.test(d[0])){out.fields.teeClub='D';chip('티샷 클럽','드라이버(D)')}
+      t=t.replace(d[0],' ');
+    } else if(n!=null) out.guide.push('거리는 1~500m 사이로 말해 주세요.');
+  }
+  /* 온 수 */
+  m=t.match(new RegExp('('+VK_NUM+')\\s*온\\s*그린'));
+  if(!m)m=t.match(new RegExp('('+VK_NUM+')\\s*온'));
+  if(m){
+    const n=koNumber(m[1]);
+    if(n!=null&&n>=0&&n<=10){out.fields.on=n;chip('온',n+'온');t=t.replace(m[0],' ')}
+    else if(n!=null) out.guide.push('온 수는 0~10 사이로 말해 주세요.');
+  } else if(/온\s*그린/.test(t)){out.guide.push('"온그린"만으로는 온 수를 알 수 없습니다. "투온"처럼 말해 주세요.');t=t.replace(/온\s*그린/g,' ')}
+  /* 퍼트 수 */
+  m=t.match(new RegExp('('+VK_NUM+')\\s*퍼트'));
+  if(!m)m=t.match(new RegExp('퍼트(?:터|팅|수)?\\s*('+VK_NUM+')'));
+  if(m){
+    const n=koNumber(m[1]);
+    if(n!=null&&n>=0&&n<=29){out.fields.putts=n;chip('퍼트',n+'개');t=t.replace(m[0],' ')}
+    else if(n!=null) out.guide.push('퍼트 수는 0~29 사이로 말해 주세요.');
+  }
+  /* 티샷 방향 */
+  if(/왼쪽|좌측|왼편/.test(t)){out.fields.dir='왼쪽';chip('티샷 방향','왼쪽');t=t.replace(/왼쪽|좌측|왼편/g,' ')}
+  else if(/오른쪽|우측|오른편/.test(t)){out.fields.dir='오른쪽';chip('티샷 방향','오른쪽');t=t.replace(/오른쪽|우측|오른편/g,' ')}
+  else if(/중앙|센터|가운데|미들/.test(t)){out.fields.dir='중앙';chip('티샷 방향','중앙');t=t.replace(/중앙|센터|가운데|미들/g,' ')}
+  /* 티샷 착지 */
+  if(/페어웨이/.test(t)){out.fields.land='페어웨이';chip('티샷 착지','페어웨이');t=t.replace(/페어웨이/g,' ')}
+  else if(/러프/.test(t)){out.fields.land='러프';chip('티샷 착지','러프');t=t.replace(/러프/g,' ')}
+  else if(/오비|ob/.test(t)){out.fields.land='OB';chip('티샷 착지','OB');t=t.replace(/오비|ob/g,' ')}
+  else if(/벙커/.test(t)){out.fields.land='벙커';chip('티샷 착지','벙커');t=t.replace(/벙커/g,' ')}
+  else if(/해저드/.test(t)){out.fields.land='해저드';chip('티샷 착지','해저드');t=t.replace(/해저드/g,' ')}
+  /* 스코어 결과 */
+  const rels=[['트리플\\s*보기',3,'트리플보기'],['트리플\\s*파',3,'트리플보기'],['더블\\s*보기',2,'더블보기'],['더블\\s*파',2,'더블보기'],['이글',-2,'이글'],['버디',-1,'버디'],['보기',1,'보기']];
+  for(const [re,rel,name] of rels){
+    if(new RegExp(re).test(t)){out.scoreRel=rel;chip('스코어 결과',name);t=t.replace(new RegExp(re,'g'),' ');break}
+  }
+  if(out.scoreRel==null&&/(?:^|\s)파(?=\s|$)/.test(t)){out.scoreRel=0;chip('스코어 결과','파');t=t.replace(/(?:^|\s)파(?=\s|$)/g,' ')}
+  out.leftover=t.replace(/\s+/g,' ').trim();
+  if(/\d/.test(out.leftover))out.guide.push('일부 숫자는 알아듣지 못했습니다: "'+out.leftover+'"');
+  return out;
+}
+/* 상태 */
+let voiceSR=null,voiceWant=false,voiceListening=false,voiceInterim='',voiceErr='',voiceNote='',voiceStartTs=0,voiceTimer=null,voiceFallback=false,voiceDraft='',voiceLast=null,voiceUndo=[],voiceRestarts=0;
+function voiceCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function voiceSupported(){return !!voiceCtor()}
+function voiceHoleLabel(i){return (i+1)+'번 홀'}
+function voiceRelName(n){return VK_REL[String(n)]||''}
+function voiceElapsed(){return Math.max(0,Math.round((Date.now()-voiceStartTs)/1000))}
+function voiceSec(s){return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초'}
+function voiceCard(){
+  const r=db.current,idx=r.hole,sup=voiceSupported(),on=voiceListening;
+  const live=voiceInterim?'<b>'+esc(voiceInterim)+'</b><span class="v-cur"></span>':'<span class="v-dim">'+esc(voiceNote||'아직 들린 말이 없습니다')+'</span>';
+  const wave=on?'<div class="v-wave" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>':'';
+  let state;
+  if(voiceErr)state='<div class="v-status err" id="vState">'+esc(voiceErr)+'</div>';
+  else if(on)state='<div class="v-status on" id="vState"><span class="v-dot"></span>듣는 중 · <span id="vElapsed">'+voiceSec(voiceElapsed())+'</span> · 말씀하시면 아래에 바로 표시됩니다.</div>';
+  else if(!sup)state='<div class="v-status err" id="vState">이 브라우저는 음성 인식을 지원하지 않습니다. 아래 칸에 말하듯 입력해 주면 같은 방식으로 기록됩니다.</div>';
+  else state='<div class="v-status" id="vState">마이크를 켜고 말하면 아래에 실시간으로 표시됩니다. 들어온 내용은 <b>'+voiceHoleLabel(idx)+'</b>에 적용됩니다.</div>';
+  const hasChips=voiceLast&&voiceLast.changes&&voiceLast.changes.length;
+  const chips=hasChips?'<div class="v-applied"><div class="v-chips">'+voiceLast.changes.map(c=>'<span class="v-chip">'+esc(c)+'</span>').join('')+'</div><div class="sub">'+esc((voiceLast.holeLabel?voiceLast.holeLabel+'에 적용 · ':'')+'위와 같이 채웠습니다. 다르면 ↩ 되돌리기를 누르세요.')+'</div>'+(voiceLast.guide&&voiceLast.guide.length?'<div class="sub">'+esc(voiceLast.guide.join(' '))+'</div>':'')+'</div>':'';
+  const noteOnly=(!hasChips&&voiceLast)?'<div class="v-applied"><div class="sub">'+esc((voiceLast.heard?'들은 말: "'+voiceLast.heard+'" · ':'')+((voiceLast.guide||[]).join(' ')||'적용한 내용이 없습니다.'))+'</div></div>':';
+  const btns='<div class="row" style="margin-top:10px">'+(on?'<button class="btn danger" data-act="voice" data-v="stop">■ 정지</button>':'<button class="btn primary" data-act="voice" data-v="start"'+(sup?'':' disabled')+'>🎤 시작</button>')+'<button class="btn soft" data-act="voice" data-v="undo"'+(voiceUndo.length?'':' disabled')+'>↩ 되돌리기</button></div>';
+  const fb=(!sup||voiceFallback)?'<div class="v-fallback"><label for="vText">말하듯 텍스트로 입력 (음성 대신)</label><input id="vText" type="text" autocomplete="off" value="'+esc(voiceDraft)+'" placeholder="예: 1번 홀 파4 드라이버 250 투온 퍼트 두 개"><div class="row" style="margin-top:8px"><button class="btn soft" data-act="voice" data-v="textApply">적용</button></div></div>':';
+  return '<section class="card vcard" id="vCard"><h3>🎤 음성으로 기록하기 <span class="tag">V1.8</span></h3><div class="sub v-ex">예: "투온 퍼트 두 개" · "1번 홀 파4 드라이버 250" · "왼쪽 페어웨이" · "버디" · "확정"</div>'+state+wave+'<div class="v-live" id="vLive">'+live+'</div>'+btns+chips+noteOnly+fb+'<div class="v-note">음성 인식은 브라우저(안드로이드 크롬 등)가 제공하는 기능을 사용합니다. 인식 과정에서 음성이 브라우저 제공 서비스로 전달될 수 있습니다.<br>인식된 기록(라운드·퍼터 데이터)은 지금처럼 <b>100% 이 기기에만 저장</b>되며 외부로 전송되지 않습니다.</div></section>';
+}
+function voicePaint(){
+  const e=$('vElapsed');if(e)e.textContent=voiceSec(voiceElapsed());
+  const lv=$('vLive');if(lv)lv.innerHTML=voiceInterim?'<b>'+esc(voiceInterim)+'</b><span class="v-cur"></span>':'<span class="v-dim">'+esc(voiceNote||'아직 들린 말이 없습니다')+'</span>';
+}
+function voiceStart(){
+  const C=voiceCtor();
+  if(!C){voiceFallback=true;voiceErr='이 브라우저는 음성 인식을 지원하지 않습니다. 아래 칸에 말하듯 입력해 주면 같은 방식으로 기록됩니다.';render();return}
+  if(voiceListening)return;
+  voiceErr='';voiceInterim='';voiceNote='';voiceRestarts=0;voiceWant=true;
+  try{
+    const sr=new C();
+    voiceSR=sr;
+    sr.lang='ko-KR';sr.continuous=true;sr.interimResults=true;sr.maxAlternatives=1;
+    sr.onstart=()=>{voiceListening=true;voiceStartTs=Date.now();if(voiceTimer)clearInterval(voiceTimer);voiceTimer=setInterval(voicePaint,500);render()};
+    sr.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const res=e.results[i],alt=res[0]?res[0].transcript:'';
+        if(res.isFinal){if(alt.trim())voiceHandle(alt)}else interim+=alt;
+      }
+      voiceInterim=interim.trim();
+      if(voiceInterim)voiceNote='';
+      voicePaint();
+    };
+    sr.onerror=e=>{
+      const code=(e&&e.error)||'unknown';
+      if(code==='no-speech'){voiceNote='방금 소리가 들리지 않았습니다. 다시 말씀해 주세요.';voicePaint();return}
+      if(code==='aborted')return;
+      voiceWant=false;voiceListening=false;
+      if(voiceTimer){clearInterval(voiceTimer);voiceTimer=null}
+      voiceFallback=(code==='not-allowed'||code==='service-not-allowed'||code==='audio-capture');
+      voiceErr=(code==='not-allowed'||code==='service-not-allowed')?'마이크 권한이 거부되어 음성 인식을 쓸 수 없습니다. 브라우저 설정에서 마이크를 허용한 뒤 다시 시작하거나, 아래 칸에 말하듯 입력해 주세요.':code==='audio-capture'?'마이크를 찾지 못했습니다. 아래 칸에 말하듯 입력해 주세요.':code==='network'?'음성 인식 서비스에 연결하지 못했습니다. 잠시 뒤 다시 시도하거나 아래 칸에 입력해 주세요.':'음성 인식에 문제가 생겼습니다('+code+'). 아래 칸에 말하듯 입력해 주세요.';
+      render();
+    };
+    sr.onend=()=>{
+      voiceListening=false;
+      if(voiceWant&&voiceRestarts<300){voiceRestarts++;setTimeout(()=>{if(!voiceWant)return;try{voiceSR.start()}catch(err){voiceWant=false;if(voiceTimer){clearInterval(voiceTimer);voiceTimer=null}voiceFallback=true;voiceErr='음성 인식을 다시 시작하지 못했습니다. 아래 칸에 입력해 주세요.';render()}},300);return}
+      if(voiceTimer){clearInterval(voiceTimer);voiceTimer=null}
+      render();
+    };
+    sr.start();
+  }catch(err){voiceWant=false;voiceListening=false;voiceFallback=true;voiceErr='음성 인식을 시작하지 못했습니다. 아래 칸에 말하듯 입력해 주세요.';render()}
+}
+function voiceStop(silent){
+  voiceWant=false;voiceListening=false;
+  try{if(voiceSR)voiceSR.stop()}catch(e){}
+  if(voiceTimer){clearInterval(voiceTimer);voiceTimer=null}
+  if(!silent)render();
+}
+function voiceApply(p,heard){
+  const r=db.current;
+  let idx=r.hole;
+  if(p.hole==='next')idx=Math.min(17,r.hole+1);
+  else if(p.hole==='prev')idx=Math.max(0,r.hole-1);
+  else if(typeof p.hole==='number')idx=p.hole;
+  const h=r.holes[idx],before=JSON.parse(JSON.stringify(h)),f=p.fields,changes=[],guide=p.guide.slice();
+  if(f.par!=null){h.par=f.par;changes.push('파 '+f.par)}
+  if(f.teeClub){h.teeClub=f.teeClub;changes.push('티샷 클럽 '+f.teeClub)}
+  if(f.teeDistance!=null){h.teeDistance=f.teeDistance;changes.push('티샷 '+f.teeDistance+'m')}
+  if(f.on!=null){h.on=f.on;changes.push('온 '+f.on)}
+  if(f.putts!=null){h.putts=f.putts;changes.push('퍼트 '+f.putts)}
+  if(f.dir){h.dir=f.dir;changes.push('방향 '+f.dir)}
+  if(f.land){h.land=f.land;changes.push('착지 '+f.land)}
+  if(p.scoreRel!=null){
+    const par=(f.par!=null?f.par:h.par);
+    if(par!=null&&par>=3){
+      const sc=par+p.scoreRel;
+      if(sc>=1&&sc<=30){h.score=sc;changes.push('스코어 '+sc+'타 ('+voiceRelName(p.scoreRel)+')')}
+      else guide.push('계산된 스코어가 범위를 벗어나 총 타수는 그대로 뒀습니다.');
+    } else guide.push('버디·보기 같은 결과는 파를 먼저 알아야 계산됩니다. "파4 버디"처럼 함께 말해 주세요.');
+  }
+  if(p.hole!=null){r.hole=idx;changes.unshift(voiceHoleLabel(idx)+'로 이동')}
+  if(!changes.length){
+    voiceLast={changes:[],guide:guide.length?guide:['적용할 기록 항목을 찾지 못했습니다.'],heard:heard,at:Date.now()};
+    render();return;
+  }
+  h.done=false;
+  voiceUndo.push({idx:idx,before:before,label:changes.join(', ')});
+  if(voiceUndo.length>20)voiceUndo.shift();
+  save();
+  voiceLast={changes:changes,guide:guide,holeLabel:voiceHoleLabel(idx),heard:heard,at:Date.now()};
+  render();
+  notify('음성 기록 적용 · '+changes.join(', '));
+}
+function voiceCommit(){
+  const r=db.current,h=r.holes[r.hole],err=holeError(h),done=r.hole+1;
+  if(err){voiceLast={changes:[],guide:['확정하지 못했습니다: '+err],heard:'확정',at:Date.now()};render();notify(err);return}
+  h.done=true;
+  if(r.hole<17)r.hole++;
+  save();
+  voiceLast={changes:['확정 · '+done+'번 홀 기록 완료'],guide:['다음 홀로 이동했습니다.'],holeLabel:voiceHoleLabel(done),heard:'확정',at:Date.now()};
+  voiceInterim='';voiceNote='';render();notify(done+'번 홀 확정');
+}
+function voiceResetHole(silent){
+  const r=db.current,idx=r.hole,before=JSON.parse(JSON.stringify(r.holes[idx]));
+  r.holes[idx]=blankHole();
+  voiceUndo.push({idx:idx,before:before,label:'이 홀 초기화'});
+  if(voiceUndo.length>20)voiceUndo.shift();
+  save();
+  voiceLast={changes:[],guide:['이 홀 입력값을 모두 비웠습니다. "다시" 또는 ↩ 되돌리기로 복구할 수 있습니다.'],holeLabel:voiceHoleLabel(idx),heard:'초기화',at:Date.now()};
+  render();
+  if(!silent)notify('이 홀 기록을 초기화했습니다.');
+}
+function voiceUndoLast(){
+  const u=voiceUndo.pop();
+  if(!u){voiceLast={changes:[],guide:['되돌릴 적용이 없습니다.'],at:Date.now()};render();return}
+  const r=db.current;
+  r.holes[u.idx]=u.before;r.hole=u.idx;save();
+  voiceLast={changes:[],guide:['직전 적용('+u.label+')을 되돌렸습니다.'],holeLabel:voiceHoleLabel(u.idx),at:Date.now()};
+  render();notify('직전 음성 적용을 되돌렸습니다.');
+}
+function voiceHandle(text){
+  const t=String(text==null?'':text).trim();
+  voiceInterim='';
+  if(!t){voicePaint();return}
+  const p=parseHoleSpeech(t);
+  let acted=false;
+  if(p.commands.indexOf('undo')>=0){voiceUndoLast();acted=true}
+  if(p.commands.indexOf('reset')>=0){voiceResetHole(true);acted=true}
+  const hasData=Object.keys(p.fields).length>0||p.hole!=null||p.scoreRel!=null;
+  if(hasData){voiceApply(p,t);acted=true}
+  else if(!acted){voiceLast={changes:[],guide:p.guide.length?p.guide:['알아들은 기록 항목이 없습니다. 예: "투온 퍼트 두 개"'],heard:t,at:Date.now()};render()}
+  if(p.commands.indexOf('commit')>=0)voiceCommit();
+}
+function voiceAction(a){
+  if(a==='start')voiceStart();
+  else if(a==='stop')voiceStop();
+  else if(a==='undo')voiceUndoLast();
+  else if(a==='textApply'){
+    const e=$('vText'),v=e?e.value.trim():'';
+    if(!v){notify('입력할 내용을 적어 주세요.');return}
+    voiceDraft='';voiceHandle(v);
+  }
+}
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-act="voice"]');if(!b)return;voiceAction(b.dataset.v)});
+$('main').addEventListener('input',e=>{if(e.target&&e.target.id==='vText')voiceDraft=e.target.value});
+$('main').addEventListener('keydown',e=>{if(e.target&&e.target.id==='vText'&&e.key==='Enter'){e.preventDefault();voiceAction('textApply')}});
 
 /* ---------- 홀 기록 02 · GPS 티샷 거리 (V1.6) ---------- */
 let teeGpsBusy=null, teeGpsErr=null;
