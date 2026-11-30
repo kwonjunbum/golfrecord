@@ -608,13 +608,16 @@ function voiceApply(p,heard){
     } else guide.push('버디·보기 같은 결과는 파를 먼저 알아야 계산됩니다. "파4 버디"처럼 함께 말해 주세요.');
   }
   if(p.hole!=null){r.hole=idx;changes.unshift(voiceHoleLabel(idx)+'로 이동')}
+  const touched=changes.length>(p.hole!=null?1:0);
   if(!changes.length){
     voiceLast={changes:[],guide:guide.length?guide:['적용할 기록 항목을 찾지 못했습니다.'],heard:heard,at:Date.now()};
     render();return;
   }
-  h.done=false;
-  voiceUndo.push({idx:idx,before:before,label:changes.join(', ')});
-  if(voiceUndo.length>20)voiceUndo.shift();
+  if(touched){
+    h.done=false;
+    voiceUndo.push({idx:idx,before:before,label:changes.join(', ')});
+    if(voiceUndo.length>20)voiceUndo.shift();
+  }
   save();
   voiceLast={changes:changes,guide:guide,holeLabel:voiceHoleLabel(idx),heard:heard,at:Date.now()};
   render();
