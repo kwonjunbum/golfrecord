@@ -40,9 +40,10 @@
 @media(max-width:440px){.putdist b{font-size:36px}.putacts button{min-height:56px;font-size:18px}.putband{font-size:12.5px}}
 .ac{position:relative}
 .aclist{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px #123f3226;z-index:9;max-height:250px;overflow:auto;padding:5px}
-.aclist .acopt{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;background:#fff;text-align:left;padding:10px 9px;border-radius:9px;color:var(--ink);font-weight:750;font-size:13.5px;min-height:42px}
+.aclist .acopt{display:block;width:100%;border:0;background:#fff;text-align:left;padding:8px 10px;border-radius:9px;color:var(--ink);font-weight:750;min-height:40px}
 .aclist .acopt:hover,.aclist .acopt.sel{background:var(--mint)}
-.aclist .rg{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.aclist .acopt>span:first-child{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aclist .rg{display:block;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:1px}
 .aclist .rg.own{color:var(--green)}
 .aclist .acempty{padding:10px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.5}
 .gbox{border:1px solid #cfe4d8;background:#eef7f1;border-radius:14px;padding:12px 10px;text-align:center}
