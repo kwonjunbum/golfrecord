@@ -300,13 +300,52 @@
   .ghost{width:100%;min-height:48px;font-size:14px;background:#fff;}
   .row2.g8{gap:8px;}
   .rarec{
-    display:block;
+    display:flex;align-items:flex-start;gap:2px;
     border:2px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:8px;background:#fff;
   }
   .rarec .t{font-size:15px;font-weight:900;letter-spacing:-.2px;}
   .rarec .m{font-size:12px;color:var(--ink2);font-weight:700;margin-top:3px;}
   .rarec .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:9px;}
   .rarec .acts button{min-height:42px;padding:0 12px;font-size:13px;border-radius:10px;}
+  .rarec .rbox{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:44px;min-height:44px;margin:-5px 0 0 -7px;border-radius:11px;
+  }
+  .rarec .rbox input{width:24px;height:24px;margin:0;accent-color:var(--g700);}
+  .rarec .rmain{flex:1 1 auto;min-width:0;}
+  .rarec.picked{border-color:var(--g600);background:#f5fbf7;box-shadow:inset 0 0 0 1px #cfe8db;}
+
+  /* ---------- saved: selection + averages ---------- */
+  .selbar{display:flex;align-items:center;gap:6px;margin:2px 0 10px;}
+  .selbtn{
+    min-height:40px;padding:0 12px;font-size:12.5px;font-weight:800;border-radius:10px;
+    background:#f7fbf8;border-color:#bcd5c6;color:var(--g800);flex:0 0 auto;
+  }
+  .selbar .selcnt{
+    margin-left:auto;font-size:12px;font-weight:900;color:var(--g700);
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .selavg{
+    border:2px solid #bcd5c6;background:#f8fdfa;border-radius:14px;
+    padding:11px 11px 8px;margin-bottom:11px;
+  }
+  .selavg.empty{border-style:dashed;border-color:#d5e3da;background:#f9fcfb;}
+  .selavg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px;}
+  .selavg-h b{font-size:14px;font-weight:900;letter-spacing:-.3px;}
+  .selavg-h span{font-size:11px;font-weight:800;color:#6b8378;text-align:right;}
+  .selavg .stgrid{gap:7px;margin-bottom:9px;}
+  .selavg .statbox{padding:9px;border-radius:12px;border-width:1.5px;}
+  .selavg .statbox .k{font-size:11.5px;}
+  .selavg .statbox .v{font-size:23px;letter-spacing:-.8px;}
+  .selavg .statbox .sub{font-size:10.5px;}
+  .avgsec-t{font-size:11.5px;font-weight:900;color:var(--ink2);margin:0 0 6px;letter-spacing:-.2px;}
+  .onrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+  .onrow.c3{grid-template-columns:repeat(3,1fr);}
+  .oncell{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:7px 2px;text-align:center;}
+  .oncell span{display:block;font-size:10.5px;font-weight:800;color:#6b8378;letter-spacing:-.2px;}
+  .oncell b{display:block;font-size:17px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:1px;}
+  .oncell i{display:block;font-size:9.5px;font-weight:700;color:#8aa196;font-style:normal;margin-top:1px;}
+  .empty-sel{font-size:12.5px;font-weight:700;color:#6b8378;line-height:1.5;padding:2px 2px 4px;}
   .del{color:var(--over);border-color:#f0c9c5;}
   .openb{background:var(--g100);border-color:#a8d5bd;color:var(--g800);}
   .imgb{background:#f6fbf8;border-color:#b9d8c6;color:var(--g800);}
@@ -444,8 +483,14 @@
         <button class="ghost" id="btnShare">이번 라운드 요약 복사</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="savedCard">
       <div class="card-h"><span>지난 기록</span><span class="hint" id="savedCount">0개</span></div>
+      <div class="selbar">
+        <button class="selbtn" type="button" data-selact="all">전체 선택</button>
+        <button class="selbtn" type="button" data-selact="none">선택 해제</button>
+        <span class="selcnt" id="selCount">0개 선택</span>
+      </div>
+      <div id="selAvg"></div>
       <div id="savedList"></div>
       <div class="row2 g8" style="margin-top:10px">
         <button class="ghost" id="btnExport">JSON 내보내기</button>
@@ -510,6 +555,18 @@
   function blankHole(par){
     return {par:par, dir:null, land:null, on1:false, on2:false, on3:false, on4:false, drvDist:null, putts:null, rel:null};
   }
+
+  /* 온그린은 한 홀에 하나만 — 1온~4온 중 단일 선택(라디오) */
+  var ON_KEYS = ["on1","on2","on3","on4"];
+  function onGreenOf(h){
+    for(var i=0;i<ON_KEYS.length;i++){ if(h[ON_KEYS[i]]) return ON_KEYS[i]; }
+    return null;
+  }
+  function setOnGreen(h, key){
+    var wasOn = !!h[key];
+    ON_KEYS.forEach(function(k){ h[k] = false; });   // 항상 1개 이하
+    if(!wasOn) h[key] = true;
+  }
   function newRound(){
     return {id:uid(), date:todayStr(), course:"", holes:PAR_DEFAULT.map(blankHole), updatedAt:Date.now()};
   }
@@ -517,14 +574,16 @@
     if(!r || typeof r!=="object") return newRound();
     var holes = PAR_DEFAULT.map(function(defPar, i){
       var h = (r.holes && r.holes[i]) || {};
+      // 예전 기록에 온그린이 2개 이상 체크돼 있으면 낮은 온(1온) 하나만 남긴다
+      var onPick = ON_KEYS.filter(function(k){ return !!h[k]; })[0] || null;
       return {
         par: (h.par===3||h.par===4||h.par===5) ? h.par : defPar,
         dir: (h.dir==="left"||h.dir==="center"||h.dir==="right") ? h.dir : null,
         land: (h.land==="fairway"||h.land==="rough"||h.land==="other") ? h.land : null,
-        on1: !!h.on1,
-        on2: !!h.on2,
-        on3: !!h.on3,
-        on4: !!h.on4,
+        on1: onPick === "on1",
+        on2: onPick === "on2",
+        on3: onPick === "on3",
+        on4: onPick === "on4",
         drvDist: (typeof h.drvDist==="number" && h.drvDist>0 && h.drvDist<=500) ? Math.round(h.drvDist) : null,
         putts: (typeof h.putts==="number" && h.putts>=0 && h.putts<=10) ? h.putts : null,
         rel: (typeof h.rel==="number" && h.rel>=-4 && h.rel<=10) ? h.rel : null
@@ -838,6 +897,12 @@
       return '<button class="big score '+relClass(n)+(h.rel===n?' on':'')+'" data-act="rel" data-v="'+n+'">'+fmtRel(n)+'</button>';
     }).join("");
 
+    var onPick = onGreenOf(h);
+    var onHtml = [["1","on1"],["2","on2"],["3","on3"],["4","on4"]].map(function(p){
+      var on = (onPick === p[1]);
+      return '<button class="toggle'+(on?' on':'')+'" data-act="'+p[1]+'" aria-pressed="'+(on?'true':'false')+'">'+(on?'✓ ':'')+p[0]+'온 성공</button>';
+    }).join("");
+
     var parHtml = [3,4,5].map(function(p){
       return '<button class="seg'+(h.par===p?' on':'')+'" data-act="par" data-v="'+p+'">Par '+p+'</button>';
     }).join("");
@@ -903,13 +968,8 @@
       '</div>'+
 
       '<div class="card">'+
-        '<div class="card-h"><span>온그린</span><span class="hint">성공한 샷을 눌러 체크</span></div>'+
-        '<div class="girgrid">'+
-          '<button class="toggle'+(h.on1?' on':'')+'" data-act="on1">'+(h.on1?'✓ ':'')+'1온 성공</button>'+
-          '<button class="toggle'+(h.on2?' on':'')+'" data-act="on2">'+(h.on2?'✓ ':'')+'2온 성공</button>'+
-          '<button class="toggle'+(h.on3?' on':'')+'" data-act="on3">'+(h.on3?'✓ ':'')+'3온 성공</button>'+
-          '<button class="toggle'+(h.on4?' on':'')+'" data-act="on4">'+(h.on4?'✓ ':'')+'4온 성공</button>'+
-        '</div>'+
+        '<div class="card-h"><span>온그린</span><span class="hint">한 가지만 선택 · 다시 누르면 해제</span></div>'+
+        '<div class="girgrid">'+onHtml+'</div>'+
       '</div>'+
 
       '<div class="card">'+
@@ -950,7 +1010,7 @@
     else if(act==="par"){ h.par = parseInt(v,10); }
     else if(act==="dir"){ h.dir = (h.dir===v) ? null : v; }
     else if(act==="land"){ h.land = (h.land===v) ? null : v; }
-    else if(act==="on1"||act==="on2"||act==="on3"||act==="on4"){ h[act] = !h[act]; }
+    else if(ON_KEYS.indexOf(act) >= 0){ setOnGreen(h, act); }
     else if(act==="gpsStart"||act==="gpsEnd"||act==="gpsClear"||act==="gpsSave"){
       handleGpsAct(act, h); renderHole(); window.scrollTo(0, scrollY); return;
     }
@@ -1075,15 +1135,28 @@
     var dir = st.dir, dirN = st.dirN, land = st.land, landN = st.landN;
     var puttSum = st.puttSum, puttN = st.puttN, on1 = st.on1, on2 = st.on2, on3 = st.on3, on4 = st.on4, played = st.played;
 
+    // 지난 기록에서 체크한 라운드들의 평균을 통계 탭 위에 함께 보여 준다
+    var selHtml = "";
+    var selList = selectedRounds();
+    if(selList.length){
+      var selHoles = 0;
+      selList.forEach(function(r){ selHoles += totals(r).done; });
+      selHtml = '<div class="card" style="padding:12px;border-color:#bcd5c6;background:#f8fdfa;margin-bottom:11px">'+
+        '<div class="card-h" style="margin-bottom:9px"><span>지난 기록 평균</span>'+
+          '<span class="hint">'+selList.length+'개 라운드 · '+selHoles+'홀 · 지난 기록 탭에서 선택</span></div>'+
+        avgBodyHtml(selList)+
+      '</div>';
+    }
+
     if(played===0 && dirN===0 && landN===0 && puttN===0){
-      $("#statsBody").innerHTML = '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
+      $("#statsBody").innerHTML = selHtml + '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
       return;
     }
 
     var fwPct = st.fwPct, on1Pct = st.on1Pct, on2Pct = st.on2Pct, on3Pct = st.on3Pct, on4Pct = st.on4Pct, avgPutt = st.avgPutt;
     var dL = st.dL, dC = st.dC, dR = st.dR;
 
-    $("#statsBody").innerHTML =
+    $("#statsBody").innerHTML = selHtml +
       '<div class="stgrid">'+
         '<div class="statbox"><div class="k">페어웨이 안착률</div><div class="v">'+fwPct+'<small>%</small></div>'+
           '<div class="sub">'+(land.fairway+land.rough+land.other)+'홀 중 '+land.fairway+'홀 안착</div></div>'+
@@ -1133,9 +1206,127 @@
   }
 
   /* ---------- saved ---------- */
+  var selIds = {};   // 체크한 지난 라운드 id
+  function selectedRounds(){
+    var out = [];
+    saved.forEach(function(r){ if(selIds[r.id]) out.push(r); });
+    return out;
+  }
+  function pruneSelection(){
+    var live = {};
+    saved.forEach(function(r){ if(selIds[r.id]) live[r.id] = true; });
+    selIds = live;
+  }
+  function fmtAvg(v, digits){
+    if(v === null || v === undefined || isNaN(v)) return "-";
+    return (digits === 0) ? String(Math.round(v)) : v.toFixed(digits === undefined ? 1 : digits);
+  }
+  function fmtAvgRel(v){
+    if(v === null || v === undefined || isNaN(v)) return "-";
+    var s = v.toFixed(1);
+    return (v > 0) ? "+" + s : s;
+  }
+
+  /* 선택한 여러 라운드를 한 번에 합산 */
+  function computeAvg(list){
+    var a = {
+      rounds: list.length, played: 0, strokeSum: 0,
+      rStrokeSum: 0, rStrokeN: 0, rRelSum: 0,
+      puttSum: 0, puttN: 0, rPuttSum: 0, rPuttN: 0,
+      fw: 0, landN: 0,
+      on1: 0, on2: 0, on3: 0, on4: 0, onAny: 0,
+      par: { "3":{s:0,n:0}, "4":{s:0,n:0}, "5":{s:0,n:0} }
+    };
+    list.forEach(function(r){
+      var t = totals(r);
+      if(t.done > 0){ a.rStrokeN++; a.rStrokeSum += t.strokes; a.rRelSum += t.rel; }
+      if(t.puttHoles > 0){ a.rPuttN++; a.rPuttSum += t.putts; }
+      r.holes.forEach(function(h){
+        if(h.land){ a.landN++; if(h.land === "fairway") a.fw++; }
+        if(h.putts !== null){ a.puttN++; a.puttSum += h.putts; }
+        if(h.rel !== null){
+          var s = h.par + h.rel;
+          a.played++; a.strokeSum += s;
+          if(h.on1) a.on1++;
+          if(h.on2) a.on2++;
+          if(h.on3) a.on3++;
+          if(h.on4) a.on4++;
+          if(h.on1 || h.on2 || h.on3 || h.on4) a.onAny++;
+          if(a.par[String(h.par)]){ a.par[String(h.par)].s += s; a.par[String(h.par)].n++; }
+        }
+      });
+    });
+    return a;
+  }
+
+  function avgBodyHtml(list){
+    var a = computeAvg(list);
+    var pct = function(n, d){ return d ? Math.round(n/d*100) : null; };
+    var avgStroke = a.rStrokeN ? a.rStrokeSum/a.rStrokeN : null;
+    var avgRel = a.rStrokeN ? a.rRelSum/a.rStrokeN : null;
+    var avgPuttHole = a.puttN ? a.puttSum/a.puttN : null;
+    var avgPuttRound = a.rPuttN ? a.rPuttSum/a.rPuttN : null;
+    var fwPct = pct(a.fw, a.landN);
+    var onAnyPct = pct(a.onAny, a.played);
+
+    var onRow = [["1",a.on1], ["2",a.on2], ["3",a.on3], ["4",a.on4]].map(function(p){
+      var pv = pct(p[1], a.played);
+      return '<div class="oncell"><span>'+p[0]+'온</span><b>'+(pv===null?'-':pv+'%')+'</b><i>'+p[1]+'/'+a.played+'홀</i></div>';
+    }).join("");
+    var parRow = [3,4,5].map(function(p){
+      var g = a.par[String(p)];
+      var avg = g.n ? g.s/g.n : null;
+      return '<div class="oncell"><span>파'+p+'</span><b>'+(avg===null?'-':avg.toFixed(1))+'</b><i>'+g.n+'홀</i></div>';
+    }).join("");
+
+    return '<div class="stgrid">'+
+        '<div class="statbox"><div class="k">평균 총타수</div><div class="v">'+fmtAvg(avgStroke)+'<small>타</small></div>'+
+          '<div class="sub">평균 '+fmtAvgRel(avgRel)+' · '+a.rStrokeN+'라운드 기준</div></div>'+
+        '<div class="statbox"><div class="k">평균 퍼트</div><div class="v">'+fmtAvg(avgPuttHole)+'<small>개</small></div>'+
+          '<div class="sub">홀당 · 라운드당 '+fmtAvg(avgPuttRound)+'개</div></div>'+
+        '<div class="statbox"><div class="k">페어웨이 안착률</div><div class="v">'+(fwPct===null?'-':fwPct)+'<small>%</small></div>'+
+          '<div class="sub">'+a.landN+'홀 중 '+a.fw+'홀 안착</div></div>'+
+        '<div class="statbox"><div class="k">그린 적중률</div><div class="v">'+(onAnyPct===null?'-':onAnyPct)+'<small>%</small></div>'+
+          '<div class="sub">'+a.played+'홀 중 '+a.onAny+'홀 온그린</div></div>'+
+      '</div>'+
+      '<div class="avgsec-t">온그린 성공률 (완료 홀 기준)</div>'+
+      '<div class="onrow">'+onRow+'</div>'+
+      '<div class="avgsec-t">파별 평균 타수</div>'+
+      '<div class="onrow c3">'+parRow+'</div>';
+  }
+
+  function renderSelAvg(){
+    var box = $("#selAvg");
+    if(!box) return;
+    var list = selectedRounds();
+    if(saved.length === 0){
+      box.innerHTML = '<div class="selavg empty"><div class="empty-sel">저장된 라운드가 없습니다. 위에서 라운드를 저장하면 체크해서 평균을 볼 수 있습니다.</div></div>';
+      return;
+    }
+    if(list.length === 0){
+      box.innerHTML = '<div class="selavg empty">'+
+        '<div class="selavg-h"><b>선택한 라운드 평균</b><span>0개 선택</span></div>'+
+        '<div class="empty-sel">위 목록에서 라운드를 체크하면 선택한 기록들의 평균 기록이 여기에 나옵니다.</div></div>';
+      return;
+    }
+    var holes = 0;
+    list.forEach(function(r){ holes += totals(r).done; });
+    box.innerHTML = '<div class="selavg">'+
+      '<div class="selavg-h"><b>선택한 라운드 평균</b><span>'+list.length+'개 라운드 · '+holes+'홀</span></div>'+
+      avgBodyHtml(list)+'</div>';
+  }
+
+  function updateSelCount(){
+    var cnt = $("#selCount");
+    if(cnt) cnt.textContent = selectedRounds().length + "개 선택";
+  }
+
   function renderSaved(){
+    pruneSelection();
     var list = $("#savedList");
     $("#savedCount").textContent = saved.length + "개";
+    updateSelCount();
+    renderSelAvg();
     if(saved.length === 0){
       list.innerHTML = '<div class="emptystate" style="padding:18px">저장된 라운드가 없습니다.<br>위의 <b>이번 라운드 저장</b>에서 날짜와 골프장을 넣고 저장해 보세요.</div>';
       return;
@@ -1144,19 +1335,48 @@
     list.innerHTML = sorted.map(function(r){
       var t = totals(r);
       var isCur = (r.id === round.id);
-      return '<div class="rarec">'+
-        '<div>'+
+      var on = !!selIds[r.id];
+      return '<div class="rarec'+(on?' picked':'')+'">'+
+        '<label class="rbox"><input type="checkbox" data-sel="'+r.id+'"'+(on?' checked':'')+' aria-label="이 라운드 선택"></label>'+
+        '<div class="rmain">'+
           '<div class="t">'+(r.course ? escapeHtml(r.course) : "골프장 미입력")+(isCur?' <span style="font-size:11px;color:var(--g600)">· 작성 중</span>':'')+'</div>'+
           '<div class="m">'+fmtDate(r.date)+' · '+(t.done?fmtRel(t.rel)+' ('+t.strokes+'타)':'-')+' · '+t.done+'/18홀 · 퍼트 '+t.putts+'</div>'+
-        '</div>'+
-        '<div class="acts">'+
-          '<button class="imgb" data-act="img" data-id="'+r.id+'">📷 사진</button>'+
-          '<button class="openb" data-act="open" data-id="'+r.id+'">열기</button>'+
-          '<button class="del" data-act="del" data-id="'+r.id+'">삭제</button>'+
+          '<div class="acts">'+
+            '<button class="imgb" data-act="img" data-id="'+r.id+'">📷 사진</button>'+
+            '<button class="openb" data-act="open" data-id="'+r.id+'">열기</button>'+
+            '<button class="del" data-act="del" data-id="'+r.id+'">삭제</button>'+
+          '</div>'+
         '</div>'+
       '</div>';
     }).join("");
   }
+
+  /* 체크박스 · 전체 선택 / 해제 */
+  $("#savedList").addEventListener("change", function(e){
+    var cb = e.target && e.target.closest ? e.target.closest("input[data-sel]") : null;
+    if(!cb) return;
+    var id = cb.getAttribute("data-sel");
+    if(cb.checked) selIds[id] = true; else delete selIds[id];
+    var row = cb.closest(".rarec");
+    if(row) row.classList.toggle("picked", !!cb.checked);
+    updateSelCount();
+    renderSelAvg();
+    if(view === "stats") renderStats();
+  });
+
+  $("#savedCard").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-selact]") : null;
+    if(!b) return;
+    var mode = b.getAttribute("data-selact");
+    if(mode === "all"){
+      saved.forEach(function(r){ selIds[r.id] = true; });
+    } else {
+      selIds = {};
+    }
+    renderSaved();
+    toast(mode === "all" ? "지난 기록을 모두 선택했습니다" : "선택을 해제했습니다");
+  });
+
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
