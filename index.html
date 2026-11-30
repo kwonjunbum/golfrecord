@@ -346,6 +346,54 @@
   .oncell b{display:block;font-size:17px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:1px;}
   .oncell i{display:block;font-size:9.5px;font-weight:700;color:#8aa196;font-style:normal;margin-top:1px;}
   .empty-sel{font-size:12.5px;font-weight:700;color:#6b8378;line-height:1.5;padding:2px 2px 4px;}
+
+  /* ---------- stats: game-count quick pick + round checklist ---------- */
+  .sech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 3px 9px;}
+  .sech b{font-size:15px;font-weight:900;letter-spacing:-.4px;}
+  .sech span{font-size:11.5px;font-weight:800;color:#6b8378;text-align:right;}
+  .qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:1px 0 9px;}
+  .qgame{
+    min-height:44px;padding:0;font-size:13px;font-weight:900;border-radius:11px;
+    background:#f7fbf8;border-color:#bcd5c6;color:var(--g800);letter-spacing:-.4px;
+    font-variant-numeric:tabular-nums;
+  }
+  .qgame.on{background:var(--g700);border-color:var(--g700);color:#fff;box-shadow:0 2px 6px rgba(20,96,63,.25);}
+  .qmore{display:flex;gap:6px;margin:0 0 9px;}
+  .qall{
+    flex:1 1 auto;min-height:44px;padding:0 10px;font-size:13px;font-weight:900;border-radius:11px;
+    background:#f7fbf8;border-color:#bcd5c6;color:var(--g800);letter-spacing:-.3px;
+  }
+  .qall.on{background:var(--g700);border-color:var(--g700);color:#fff;box-shadow:0 2px 6px rgba(20,96,63,.25);}
+  .qnum{display:flex;flex:0 0 auto;gap:5px;align-items:center;}
+  .qnum input{
+    width:58px;min-height:44px;padding:0 4px;border:2px solid #bcd5c6;border-radius:11px;
+    background:#fff;text-align:center;font-size:14px;font-weight:900;color:var(--g800);
+    font-variant-numeric:tabular-nums;font-family:inherit;
+  }
+  .qnum .qnumgo{min-height:44px;padding:0 11px;font-size:12.5px;font-weight:900;border-radius:11px;background:#fff;border-color:#bcd5c6;color:var(--g800);}
+  .qmeta{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-height:34px;}
+  .qmeta .qcount{font-size:12.5px;font-weight:900;color:var(--g700);line-height:1.35;}
+  .qmeta .qclear{
+    margin-left:auto;flex:0 0 auto;min-height:38px;padding:0 12px;font-size:12px;font-weight:800;
+    border-radius:10px;background:#fff;border-color:#bcd5c6;color:var(--g800);
+  }
+  .rlist{border-top:1px solid #e8f0eb;padding-top:9px;max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch;}
+  .rrow{
+    display:flex;align-items:center;gap:2px;border:2px solid var(--line);border-radius:12px;
+    padding:8px 10px;margin-bottom:7px;background:#fff;
+  }
+  .rrow .rbox{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:42px;min-height:44px;margin:-4px 0 -4px -8px;border-radius:10px;
+  }
+  .rrow .rbox input{width:24px;height:24px;margin:0;accent-color:var(--g700);}
+  .rrow .rmain{flex:1 1 auto;min-width:0;display:block;}
+  .rrow .rt{display:block;font-size:14px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rrow .rm2{display:block;font-size:11.5px;color:var(--ink2);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rrow .rs{flex:0 0 auto;text-align:right;font-size:14px;font-weight:900;padding-left:8px;font-variant-numeric:tabular-nums;}
+  .rrow .rs i{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#6b8378;margin-top:1px;}
+  .rrow.picked{border-color:var(--g600);background:#f5fbf7;box-shadow:inset 0 0 0 1px #cfe8db;}
+  .rhint{font-size:11px;font-weight:700;color:#7d948a;margin-top:7px;line-height:1.4;}
   .del{color:var(--over);border-color:#f0c9c5;}
   .openb{background:var(--g100);border-color:#a8d5bd;color:var(--g800);}
   .imgb{background:#f6fbf8;border-color:#b9d8c6;color:var(--g800);}
@@ -485,11 +533,7 @@
     </div>
     <div class="card" id="savedCard">
       <div class="card-h"><span>지난 기록</span><span class="hint" id="savedCount">0개</span></div>
-      <div class="selbar">
-        <button class="selbtn" type="button" data-selact="all">전체 선택</button>
-        <button class="selbtn" type="button" data-selact="none">선택 해제</button>
-        <span class="selcnt" id="selCount">0개 선택</span>
-      </div>
+      <div id="savedPick"></div>
       <div id="selAvg"></div>
       <div id="savedList"></div>
       <div class="row2 g8" style="margin-top:10px">
@@ -1129,34 +1173,213 @@
     };
   }
 
+  /* ---------- stats: 지난 기록 선택 (1~10게임 빠른 선택 + 체크리스트) ---------- */
+  function sortedSaved(){
+    return saved.slice().sort(function(a,b){
+      var d = String(b.date||"").localeCompare(String(a.date||""));
+      if(d !== 0) return d;
+      return (b.updatedAt||0) - (a.updatedAt||0);
+    });
+  }
+
+  /* 선택된 라운드가 '최신 N게임'과 정확히 같으면 true */
+  var lastPick = null;   // {kind:"game", n:3} | {kind:"all"}
+  var customN = 0;       // 직접 입력한 게임 수 (상한 없음)
+  function selectionIsLatest(n){
+    var list = sortedSaved();
+    var take = Math.min(n, list.length);
+    if(take <= 0) return false;
+    var count = 0;
+    for(var k in selIds){ if(selIds[k]) count++; }
+    if(count !== take) return false;
+    for(var i=0;i<take;i++){ if(!selIds[list[i].id]) return false; }
+    return true;
+  }
+  function pickActive(n){
+    return !!lastPick && lastPick.kind === "game" && lastPick.n === n && selectionIsLatest(n);
+  }
+  function allActive(){
+    return !!lastPick && lastPick.kind === "all" && saved.length > 0 && selectionIsLatest(saved.length);
+  }
+
+  function gamePickHtml(){
+    var sorted = sortedSaved();
+    if(!sorted.length) return "";
+    var q = '<div class="qgrid">';
+    for(var n=1;n<=10;n++){
+      var on = pickActive(n);
+      q += '<button type="button" class="qgame'+(on?' on':'')+'" data-games="'+n+'" aria-pressed="'+(on?'true':'false')" aria-label="최근 '+n+'게임 통계">'+n+'게임</button>';
+    }
+    q += '</div>';
+    var allOn = allActive();
+    q += '<div class="qmore">'+
+      '<button type="button" class="qall'+(allOn?' on':'')+'" data-games="all" aria-pressed="'+(allOn?'true':'false')">전체 '+sorted.length+'게임</button>'+
+      '<span class="qnum">'+
+        '<input type="number" class="qnum-in" min="1" step="1" inputmode="numeric" value="'+(customN>0?customN:'')+'" placeholder="N" aria-label="최근 몇 게임 통계를 볼지 직접 입력">'+
+        '<button type="button" class="qnumgo" data-games="custom">적용</button>'+
+      '</span>'+
+    '</div>';
+
+    var selList = selectedRounds();
+    var selHoles = 0;
+    selList.forEach(function(r){ selHoles += totals(r).done; });
+    return q + '<div class="qmeta"><span class="qcount">'+
+      (selList.length ? '선택 '+selList.length+'게임 · '+selHoles+'홀 평균' : '게임 수를 누르면 최근 라운드부터 선택됩니다')+
+      '</span>'+(selList.length ? '<button type="button" class="qclear" data-sq="none">선택 해제</button>' : '')+'</div>';
+  }
+
+  function statsHistoryHtml(){
+    pruneSelection();
+    var sorted = sortedSaved();
+    var selList = selectedRounds();
+    var selHoles = 0;
+    selList.forEach(function(r){ selHoles += totals(r).done; });
+
+    var html = '<div class="card" style="padding:12px;margin-bottom:11px">'+
+      '<div class="card-h" style="margin-bottom:9px"><span>지난 기록에서 골라 보기</span>'+
+        '<span class="hint">'+(sorted.length ? (selList.length ? selList.length+'게임 선택 · '+selHoles+'홀' : '저장된 라운드 '+sorted.length+'개') : '저장된 기록 0개')+'</span></div>';
+
+    if(!sorted.length){
+      return html + '<div class="emptystate" style="padding:16px">저장된 라운드가 없습니다.<br>‘지난 기록’ 탭에서 라운드를 저장하면<br>게임 수별 평균 통계를 볼 수 있습니다.</div></div>';
+    }
+
+    var q = gamePickHtml();
+
+    var avg;
+    if(selList.length){
+      avg = '<div class="selavg" style="margin:0 0 10px">'+
+        '<div class="selavg-h"><b>선택한 '+selList.length+'게임 평균</b><span>'+selHoles+'홀 · 라운드 '+selList.length+'개</span></div>'+
+        avgBodyHtml(selList)+'</div>';
+    } else {
+      avg = '<div class="selavg empty" style="margin:0 0 10px"><div class="empty-sel">'+
+        '위에서 <b>1게임~10게임</b>을 누르면 최근 라운드부터 그만큼 선택되어 평균이 바로 계산됩니다. 아래 목록에서 직접 체크해도 됩니다.</div></div>';
+    }
+
+    var rows = sorted.map(function(r){
+      var tt = totals(r);
+      var on = !!selIds[r.id];
+      return '<label class="rrow'+(on?' picked':'')+'">'+
+        '<span class="rbox"><input type="checkbox" data-selstat="'+r.id+'"'+(on?' checked':'')+' aria-label="'+(r.course ? escapeHtml(r.course) : '골프장 미입력')+' 라운드 선택"></span>'+
+        '<span class="rmain">'+
+          '<span class="rt">'+(r.course ? escapeHtml(r.course) : '골프장 미입력')+'</span>'+
+          '<span class="rm2">'+fmtDate(r.date)+' · '+tt.done+'/18홀 · 퍼트 '+tt.putts+'</span>'+
+        '</span>'+
+        '<span class="rs">'+(tt.done ? fmtRel(tt.rel)+'<i>'+tt.strokes+'타</i>' : '-')+'</span>'+
+      '</label>';
+    }).join("");
+
+    return html + q + avg +
+      '<div class="rlist">'+rows+'</div>'+
+      '<div class="rhint">최신 순 · 여기서 체크한 라운드는 ‘지난 기록’ 탭 선택과 함께 움직입니다</div>'+
+    '</div>';
+  }
+
+  function afterStatsSelChange(){
+    renderSaved();   // 지난 기록 탭 목록·평균·개수 동기화
+    renderStats();   // 통계 탭 즉시 다시 계산
+  }
+
+  /* 통계·지난 기록 두 탭에 같은 게임 수 선택 UI를 붙인다 */
+  function bindPickArea(box){
+    if(!box) return;
+    box.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button[data-games],button[data-sq]") : null;
+      if(!b) return;
+      if(b.hasAttribute("data-sq")){
+        selIds = {};
+        lastPick = null;
+        afterStatsSelChange();
+        toast("선택을 해제했습니다");
+        return;
+      }
+      var mode = b.getAttribute("data-games");
+      var list = sortedSaved();
+      if(!list.length) return;
+
+      var request = 0;
+      if(mode === "all"){
+        request = list.length;
+        lastPick = {kind:"all"};
+      } else if(mode === "custom"){
+        var inp = b.parentNode ? b.parentNode.querySelector("input.qnum-in") : null;
+        var v = parseInt(inp && inp.value, 10);
+        if(!v || v < 1){
+          toast("몇 게임을 볼지 1 이상 숫자로 넣어 주세요");
+          if(inp) inp.focus();
+          return;
+        }
+        request = v;
+        customN = v;
+        lastPick = {kind:"game", n:v};
+      } else {
+        request = parseInt(mode,10) || 0;
+        if(request < 1) return;
+        lastPick = {kind:"game", n:request};
+      }
+
+      var take = Math.min(request, list.length);
+      selIds = {};
+      for(var i=0;i<take;i++){ selIds[list[i].id] = true; }
+      afterStatsSelChange();
+      if(mode === "all"){
+        toast("저장된 "+take+"게임 전체 평균을 계산했습니다");
+      } else if(request > list.length){
+        toast("저장된 라운드가 "+list.length+"개라 "+take+"게임 전체를 선택했습니다");
+      } else {
+        toast("최근 "+take+"게임 평균을 계산했습니다");
+      }
+    });
+
+    box.addEventListener("keydown", function(e){
+      if(e.key !== "Enter") return;
+      var t = e.target;
+      if(!t || !t.classList || !t.classList.contains("qnum-in")) return;
+      e.preventDefault();
+      var go = t.parentNode ? t.parentNode.querySelector(".qnumgo") : null;
+      if(go) go.click();
+    });
+  }
+
+  bindPickArea($("#statsBody"));
+  bindPickArea($("#savedPick"));
+
+  $("#savedPick").addEventListener("change", function(e){
+    var cb = e.target && e.target.closest ? e.target.closest("input[data-selstat]") : null;
+    if(!cb) return;
+    var id = cb.getAttribute("data-selstat");
+    if(cb.checked) selIds[id] = true; else delete selIds[id];
+    lastPick = null;
+    afterStatsSelChange();
+  });
+
+  $("#statsBody").addEventListener("change", function(e){
+    var cb = e.target && e.target.closest ? e.target.closest("input[data-selstat]") : null;
+    if(!cb) return;
+    var id = cb.getAttribute("data-selstat");
+    if(cb.checked) selIds[id] = true; else delete selIds[id];
+    lastPick = null;
+    afterStatsSelChange();
+  });
+
   function renderStats(){
     var t = totals(round);
     var st = computeStats(round);
     var dir = st.dir, dirN = st.dirN, land = st.land, landN = st.landN;
     var puttSum = st.puttSum, puttN = st.puttN, on1 = st.on1, on2 = st.on2, on3 = st.on3, on4 = st.on4, played = st.played;
 
-    // 지난 기록에서 체크한 라운드들의 평균을 통계 탭 위에 함께 보여 준다
-    var selHtml = "";
-    var selList = selectedRounds();
-    if(selList.length){
-      var selHoles = 0;
-      selList.forEach(function(r){ selHoles += totals(r).done; });
-      selHtml = '<div class="card" style="padding:12px;border-color:#bcd5c6;background:#f8fdfa;margin-bottom:11px">'+
-        '<div class="card-h" style="margin-bottom:9px"><span>지난 기록 평균</span>'+
-          '<span class="hint">'+selList.length+'개 라운드 · '+selHoles+'홀 · 지난 기록 탭에서 선택</span></div>'+
-        avgBodyHtml(selList)+
-      '</div>';
-    }
+    // 통계 탭 위에 지난 기록 선택(1~10게임)과 선택 평균을 먼저 보여 준다
+    var selHtml = statsHistoryHtml();
+    var curHead = '<div class="sech"><b>이번 라운드</b><span>홀 기록 탭에서 입력 중인 라운드</span></div>';
 
     if(played===0 && dirN===0 && landN===0 && puttN===0){
-      $("#statsBody").innerHTML = selHtml + '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
+      $("#statsBody").innerHTML = selHtml + curHead + '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
       return;
     }
 
     var fwPct = st.fwPct, on1Pct = st.on1Pct, on2Pct = st.on2Pct, on3Pct = st.on3Pct, on4Pct = st.on4Pct, avgPutt = st.avgPutt;
     var dL = st.dL, dC = st.dC, dR = st.dR;
 
-    $("#statsBody").innerHTML = selHtml +
+    $("#statsBody").innerHTML = selHtml + curHead +
       '<div class="stgrid">'+
         '<div class="statbox"><div class="k">페어웨이 안착률</div><div class="v">'+fwPct+'<small>%</small></div>'+
           '<div class="sub">'+(land.fairway+land.rough+land.other)+'홀 중 '+land.fairway+'홀 안착</div></div>'+
@@ -1321,17 +1544,24 @@
     if(cnt) cnt.textContent = selectedRounds().length + "개 선택";
   }
 
+  function renderSavedPick(){
+    var box = $("#savedPick");
+    if(!box) return;
+    box.innerHTML = gamePickHtml();
+  }
+
   function renderSaved(){
     pruneSelection();
     var list = $("#savedList");
     $("#savedCount").textContent = saved.length + "개";
     updateSelCount();
+    renderSavedPick();
     renderSelAvg();
     if(saved.length === 0){
       list.innerHTML = '<div class="emptystate" style="padding:18px">저장된 라운드가 없습니다.<br>위의 <b>이번 라운드 저장</b>에서 날짜와 골프장을 넣고 저장해 보세요.</div>';
       return;
     }
-    var sorted = saved.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
+    var sorted = sortedSaved();
     list.innerHTML = sorted.map(function(r){
       var t = totals(r);
       var isCur = (r.id === round.id);
@@ -1357,9 +1587,11 @@
     if(!cb) return;
     var id = cb.getAttribute("data-sel");
     if(cb.checked) selIds[id] = true; else delete selIds[id];
+    lastPick = null;
     var row = cb.closest(".rarec");
     if(row) row.classList.toggle("picked", !!cb.checked);
     updateSelCount();
+    renderSavedPick();
     renderSelAvg();
     if(view === "stats") renderStats();
   });
@@ -1370,8 +1602,10 @@
     var mode = b.getAttribute("data-selact");
     if(mode === "all"){
       saved.forEach(function(r){ selIds[r.id] = true; });
+      lastPick = null;
     } else {
       selIds = {};
+      lastPick = null;
     }
     renderSaved();
     toast(mode === "all" ? "지난 기록을 모두 선택했습니다" : "선택을 해제했습니다");
