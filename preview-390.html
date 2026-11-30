@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>랑골프 390px 검증 (V2.0)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;background:#e6ede8;font-family:system-ui,sans-serif}
+.frame{width:390px;margin:16px auto 32px;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.15)}
+.bar{padding:8px 12px;font:700 12px/1.5 system-ui,sans-serif;color:#3d5a4c;background:#d8e6dd}
+.bar b{color:#0f5c3b}
+iframe{width:390px;height:844px;border:0;display:block;background:#fff}
+</style></head>
+<body><div class="frame"><div class="bar">390 × 844 · https://kwonjunbum.github.io/golfrecord/ · 런타임 오류 <b id="ec">…</b></div><iframe id="f" title="랑골프 390px 미리보기"></iframe></div>
+<script>
+/* 390px 검증용 장치:
+   1) 최신 빌드를 받아온다 (캐시 우회)
+   2) 앱 스크립트가 실행되기 전에 오류 수집기를 먼저 넣는다
+   3) 안드로이드 크롬처럼 스크롤바가 레이아웃 폭을 먹지 않게 해 콘텐츠 폭을 390px로 유지 */
+(async function(){
+  var f=document.getElementById('f');
+  var css='html{scrollbar-width:none!important}html::-webkit-scrollbar{width:0!important;height:0!important}';
+  var hook='<style>'+css+'</style><script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||e.type)+" @ "+(e.filename||"")+":"+(e.lineno||0))});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String(e.reason))});<\/script>';
+  try{
+    var res=await fetch('./index.html?pv='+Date.now(),{cache:'no-store'});
+    var html=await res.text();
+    html=html.replace('<head>','<head>'+hook);
+    var d=f.contentDocument;
+    d.open();d.write(html);d.close();
+  }catch(err){
+    document.getElementById('ec').textContent='로드 실패: '+err;
+  }
+  function tick(){
+    var n='?';
+    try{
+      var w=f.contentWindow;
+      if(w&&w.__errs){n=w.__errs.length;document.getElementById('bar').title=w.__errs.join('\n');}
+    }catch(e){}
+    document.getElementById('ec').textContent=n+'건';
+  }
+  setInterval(tick,300);tick();
+})();
+</script>
+</body></html>
