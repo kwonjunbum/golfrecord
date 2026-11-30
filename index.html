@@ -46,18 +46,6 @@
 .aclist .rg{display:block;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:1px}
 .aclist .rg.own{color:var(--green)}
 .aclist .acempty{padding:10px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.5}
-.gbox{border:1px solid #cfe4d8;background:#eef7f1;border-radius:14px;padding:12px 10px;text-align:center}
-.gbox b{display:block;font-size:34px;letter-spacing:-.05em;color:var(--deep);line-height:1.05;font-variant-numeric:tabular-nums}
-.gbox span{display:block;font-size:12.5px;font-weight:800;color:#3c5348;margin-top:3px}
-.gbox.none{background:#f6faf7;border-color:#e2eee7}
-.gbox.none b{color:#8aa196;font-size:26px}
-.gbox.none span{color:#8aa196;font-size:11.5px;font-weight:700;line-height:1.5}
-.grow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ginfo{font-size:11.5px;font-weight:700;color:#6b8378;line-height:1.55;margin-top:8px}
-.ginfo.warn{color:#8a5a00;background:#fdf7ea;border:1px solid #e8d5a8;border-radius:10px;padding:8px 10px}
-.gmark{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:750;color:#456055;border-top:1px dashed var(--line);padding:8px 0 0;margin-top:8px}
-.gmark span:last-child{color:var(--muted)}
-@media(max-width:440px){.gbox b{font-size:30px}}
 /* ---------- GPS 티샷 거리 (V1.6) ---------- */
 .tgps{border:1px solid #cfe4d8;background:linear-gradient(160deg,#f1f9f4,#e9f4ed);border-radius:14px;padding:11px 10px 12px;margin:11px 0 13px}
 .tgps-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
@@ -75,7 +63,7 @@
 .tgps-fine{margin-top:6px;font-size:10.5px;font-weight:700;color:#7b9186;line-height:1.5}
 @media(max-width:440px){.tgps-btns button{font-size:12.5px}}
 </style>
-</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.6</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.6 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
+</head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><div class="eyebrow">PIN HUNTER · PLAYER DEVELOPMENT</div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V1.7</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">PIN HUNTER / v1.7 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <script>
 'use strict';
 const KEY='pinhunter.harang.v1', OLD_KEY='pinhunter.rahee.v1', $=id=>document.getElementById(id), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=v=>v===''||v==null?null:Number(v), validNum=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max, fmt=v=>v==null?'—':String(v), signed=v=>v==null?'—':v===0?'E':v>0?'+'+v:String(v), pct=(a,b)=>b?Math.round(a/b*100)+'%':'—', avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*10)/10:null, sum=a=>a.reduce((s,v)=>s+v,0), clubs=['D','3W','5W','4UT','5UT','5I','6I','7I','8I','9I','PW','46°','50°','56°','기타'], miss=['왼쪽','오른쪽','짧음','김','정확','기타'], causes=['거리 판단','방향·정렬','스윙','클럽 선택','퍼팅 거리감','퍼팅 라인','멘탈·루틴','코스 전략','기타'];
@@ -87,9 +75,9 @@ function validDB(x){return x&&(!('education' in x)||Array.isArray(x.education)&&
 function validRound(r){return r&&typeof r.id==='string'&&typeof r.date==='string'&&typeof r.course==='string'&&Array.isArray(r.holes)&&r.holes.length===18&&r.holes.every(h=>h&&typeof h==='object'&&(!h.done||!holeError(h)))&&Number.isInteger(r.hole)&&r.hole>=0&&r.hole<18}
 function save(){try{const snapshot=JSON.stringify(db);localStorage.setItem(KEY,snapshot);storageOK=localStorage.getItem(KEY)===snapshot}catch(e){storageOK=false} $('storageBadge').textContent=storageOK?'● 기기 저장':'⚠ 저장 불가';return storageOK}
 let timer;function notify(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(timer);timer=setTimeout(()=>e.style.display='none',3200)}
-const tabs=[['home','홈'],['round','홀 기록'],['gps','GPS'],['score','스코어카드'],['stats','경기 통계'],['train','훈련'],['putter','퍼터 연습'],['history','지난 기록'],['batch','18홀 입력'],['routineBatch','루틴 일괄'],['edu','루틴 교육'],['forms','기록지'],['data','백업']];
-function go(t){if(t!=='gps'&&gpsWatchId!=null)gpsStop();tab=t;render();window.scrollTo({top:0,behavior:'instant'})}
-function render(){ ext(); $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');$('main').innerHTML=({home:homePage,round:roundPage,score:scorePage,stats:stats14,train:trainingPage,gps:gpsPage,history:historyPage,batch:batchRound14,routineBatch:batchRoutine14,edu:eduPage14,forms:printPage14,data:dataPage,putter:putterPage})[tab]();$('storageBadge').textContent=storageOK?'● 기기 저장':'⚠ 저장 불가';if(tab==='train'&&trainType==='시합 루틴')updateRoutinePreview()}
+const tabs=[['home','홈'],['round','홀 기록'],['score','스코어카드'],['stats','경기 통계'],['train','훈련'],['putter','퍼터 연습'],['history','지난 기록'],['batch','18홀 입력'],['routineBatch','루틴 일괄'],['edu','루틴 교육'],['forms','기록지'],['data','백업']];
+function go(t){tab=t;render();window.scrollTo({top:0,behavior:'instant'})}
+function render(){ ext(); $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');$('main').innerHTML=({home:homePage,round:roundPage,score:scorePage,stats:stats14,train:trainingPage,history:historyPage,batch:batchRound14,routineBatch:batchRoutine14,edu:eduPage14,forms:printPage14,data:dataPage,putter:putterPage})[tab]();$('storageBadge').textContent=storageOK?'● 기기 저장':'⚠ 저장 불가';if(tab==='train'&&trainType==='시합 루틴')updateRoutinePreview()}
 function holeError(h){if(![3,4,5].includes(h.par))return '파를 선택하세요.';if(!Number.isInteger(h.score)||!validNum(h.score,1,30))return '총 타수를 1~30 사이 정수로 입력하세요.';if(!Number.isInteger(h.putts)||!validNum(h.putts,0,h.score-1))return '퍼트 수는 총 타수보다 작아야 합니다.';if(!Number.isInteger(h.on)||!validNum(h.on,0,h.score))return '온그린 타수를 입력하세요. 칩인 등 그린에 올라가지 않은 경우 0을 선택하세요.';if(h.on===0&&h.putts!==0)return '온그린 없음(0)은 퍼트 0일 때만 가능합니다.';if(h.on>0&&h.on+h.putts>h.score)return '온그린 타수 + 퍼트 수가 총 타수보다 큽니다.';if(h.penalty!=null&&(!Number.isInteger(h.penalty)||!validNum(h.penalty,0,h.score-1)))return '벌타 수를 확인하세요.';for(const [k,max] of [['teeDistance',500],['approachDistance',500],['firstPutt',100]])if(h[k]!=null&&!validNum(h[k],0,max))return '거리 입력 범위를 확인하세요.';if(h.putts===0&&h.firstPutt!=null)return '퍼트가 0이면 첫 퍼팅 거리를 비워주세요.';return ''}
 const isGir=h=>h.on>0?h.on<=h.par-2:(h.putts===0&&h.score<=h.par-2);
 function metrics(holes){const a=holes.filter(h=>h.done), fw=a.filter(h=>h.par!==3&&h.land&&h.land!=='기록 제외'), fair=fw.filter(h=>h.land==='페어웨이'), gir=a.filter(isGir), ng=a.filter(h=>!isGir(h)), ud=a.filter(h=>['성공','실패'].includes(h.ud)), pen=a.filter(h=>h.penalty!=null);return {n:a.length,score:sum(a.map(h=>h.score)),par:sum(a.map(h=>h.par)),putts:sum(a.map(h=>h.putts)),fw:fair.length,fwN:fw.length,fwEligible:a.filter(h=>h.par!==3).length,gir:gir.length,scr:ng.filter(h=>h.score<=h.par).length,scrN:ng.length,ud:ud.filter(h=>h.ud==='성공').length,udN:ud.length,three:a.filter(h=>h.putts>=3).length,one:a.filter(h=>h.putts===1).length,bird:a.filter(h=>h.score<h.par).length,parBetter:a.filter(h=>h.score<=h.par).length,pen:sum(pen.map(h=>h.penalty)),penN:pen.length,drive:avg(a.filter(h=>h.teeClub==='D'&&h.teeDistance!=null).map(h=>h.teeDistance)),first:avg(a.filter(h=>h.firstPutt!=null).map(h=>h.firstPutt))}}
@@ -382,33 +370,15 @@ $('main').addEventListener('click',e=>{
 
 
 /* =========================================================
-   V1.5 — GPS 거리 측정 · 드라이버 비거리 · 골프장 검색
-   (index-v10 백업의 GPS 방식을 V1.4 그린/민트 디자인으로 이식·확장)
-   라운드 데이터(db)와 분리된 저장 키를 사용합니다.
+   V1.7 — 골프장 검색(국내·해외) 데이터
+   (GPS 탭은 제거, GPS 티샷 거리 측정은 홀 기록 02에서 동작)
    ========================================================= */
 const COURSES=[['메이플비치 골프&리조트','강원 강릉'],['샌드파인','강원 강릉'],['설악썬밸리','강원 고성'],['소노펠리체 델피노','강원 고성'],['파인리즈','강원 고성'],['블랙밸리','강원 삼척'],['파인밸리','강원 삼척'],['영랑호','강원 속초'],['플라자CC설악','강원 속초'],['설해원','강원 양양'],['동강시스타','강원 영월'],['남한강 에스파크','강원 원주'],['동서울','강원 원주'],['성문안','강원 원주'],['센추리21','강원 원주'],['오로라골프앤리조트','강원 원주'],['오크밸리','강원 원주'],['오크힐스','강원 원주'],['월송리','강원 원주'],['인터불고원주','강원 원주'],['파크밸리','강원 원주'],['에콜리안정선','강원 정선'],['하이원','강원 정선'],['한탄강','강원 철원'],['남춘천','강원 춘천'],['더플레이어스','강원 춘천'],['라데나','강원 춘천'],['라비에벨','강원 춘천'],['로드힐스','강원 춘천'],['베어크리크춘천','강원 춘천'],['세레니티강촌','강원 춘천'],['스프링베일','강원 춘천'],['엘리시안강촌','강원 춘천'],['오너스','강원 춘천'],['제이드팰리스','강원 춘천'],['휘슬링락','강원 춘천'],['오투리조트','강원 태백'],['버치힐','강원 평창'],['알펜시아','강원 평창'],['알펜시아700','강원 평창'],['용평','강원 평창'],['용평리조트','강원 평창'],['휘닉스','강원 평창'],['휘닉스(태기산)','강원 평창'],['비콘힐스','강원 홍천'],['샤인데일','강원 홍천'],['세이지우드CC홍천','강원 홍천'],['소노펠리체 비발디파 크 이스트','강원 홍천'],['소노펠리체 비발디파크 마운틴, 웨스트','강원 홍천'],['카스카디아골프클럽','강원 홍천'],['클럽모우','강원 홍천'],['힐드로사이','강원 홍천'],['동원썬밸리','강원 횡성'],['벨라45마스터스','강원 횡성'],['벨라45오너스','강원 횡성'],['벨라스톤','강원 횡성'],['알프스대영','강원 횡성'],['올데이 옥스필드','강원 횡성'],['웰리힐리','강원 횡성'],['가평베네스트','경기 가평'],['리앤리','경기 가평'],['마이다스밸리 청평','경기 가평'],['베뉴지','경기 가평'],['썬힐','경기 가평'],['아난티클럽서울','경기 가평'],['크리스탈밸리','경기 가평'],['프리스틴밸리','경기 가평'],['1.2.3','경기 고양'],['고양','경기 고양'],['뉴코리아','경기 고양'],['스프링힐스','경기 고양'],['올림픽','경기 고양'],['한양','경기 고양'],['한양파인','경기 고양'],['강남300','경기 광주'],['곤지암','경기 광주'],['그린힐','경기 광주'],['남촌','경기 광주'],['뉴서울','경기 광주'],['더시에나서울','경기 광주'],['로제비앙','경기 광주'],['이스트밸리','경기 광주'],['안양','경기 군포'],['김포씨사이드','경기 김포'],['남양주','경기 남양주'],['양주','경기 남양주'],['클럽비전힐스','경기 남양주'],['한림광릉','경기 남양주'],['해비치(서울)','경기 남양주'],['티클라우드','경기 동두천'],['남서울','경기 성남'],['솔트베이','경기 시흥'],['아세코밸리','경기 시흥'],['더헤븐','경기 안산'],['제일','경기 안산'],['골프존카운티안성H','경기 안성'],['골프존카운티안성W','경기 안성'],['골프클럽Q','경기 안성'],['마에스트로','경기 안성'],['신안','경기 안성'],['안성','경기 안성'],['안성베네스트','경기 안성'],['에덴블루','경기 안성'],['윈체스트','경기 안성'],['이글몬트','경기 안성'],['크리스밸리','경기 안성'],['파인크리크','경기 안성'],['포웰','경기 안성'],['한림안성','경기 안성'],['레이크우드','경기 양주'],['송추','경기 양주'],['더스타휴','경기 양평'],['양평TPC','경기 양평'],['360°','경기 여주'],['ROUTE52','경기 여주'],['YJC','경기 여주'],['금강','경기 여주'],['남여주','경기 여주'],['더시에나벨루토','경기 여주'],['렉스필드','경기 여주'],['블루헤런','경기 여주'],['빅토리아','경기 여주'],['소피아그린','경기 여주'],['솔모로','경기 여주'],['스카이밸리','경기 여주'],['신라','경기 여주'],['아리지','경기 여주'],['여주썬밸리','경기 여주'],['이포','경기 여주'],['자유','경기 여주'],['캐슬파인','경기 여주'],['페럼','경기 여주'],['해슬리나인브릿지','경기 여주'],['자유로','경기 연천'],['88','경기 용인'],['골드','경기 용인'],['글렌로스','경기 용인'],['남부','경기 용인'],['레이크사이드','경기 용인'],['블루원용인','경기 용인'],['석천','경기 용인'],['세현','경기 용인'],['수원','경기 용인'],['신원','경기 용인'],['써닝포인트','경기 용인'],['아시아나','경기 용인'],['용인','경기 용인'],['은화삼','경기 용인'],['지산','경기 용인'],['코리아','경기 용인'],['태광','경기 용인'],['파인리조트','경기 용인'],['플라자CC용인','경기 용인'],['한림용인','경기 용인'],['한성','경기 용인'],['한원','경기 용인'],['해솔리아','경기 용인'],['화산','경기 용인'],['뉴스프링빌','경기 이천'],['더반','경기 이천'],['더크로스비','경기 이천'],['마이다스레이크이천','경기 이천'],['블랙스톤이천','경기 이천'],['비에이비스타','경기 이천'],['사우스스프링스','경기 이천'],['에이치원클럽','경기 이천'],['웰링턴','경기 이천'],['이천실크밸리','경기 이천'],['노스팜','경기 파주'],['베스트밸리','경기 파주'],['서서울','경기 파주'],['서원밸리','경기 파주'],['서원힐스','경기 파주'],['스마트KU골프 파빌리온','경기 파주'],['원더클럽파주','경기 파주'],['제이퍼블릭','경기 파주'],['타이거','경기 파주'],['라싸','경기 포천'],['몽베르','경기 포천'],['베어크리크포천','경기 포천'],['샴발라','경기 포천'],['일동레이크','경기 포천'],['참밸리','경기 포천'],['포레스트힐','경기 포천'],['포천아도니스','경기 포천'],['포천힐스','경기 포천'],['푸른솔포천','경기 포천'],['필로스','경기 포천'],['힐마루포천','경기 포천'],['캐슬렉스','경기 하남'],['기흥','경기 화성'],['라비돌','경기 화성'],['리베라','경기 화성'],['링크나인','경기 화성'],['발리오스','경기 화성'],['화성','경기 화성'],['화성상록','경기 화성'],['거제뷰','경남 거제'],['드비치','경남 거제'],['거창','경남 거창'],['클럽디거창','경남 거창'],['고성','경남 고성'],['노벨','경남 고성'],['가야','경남 김해'],['김해상록','경남 김해'],['정산','경남 김해'],['포웰','경남 김해'],['사우스케이프 오너스클럽','경남 남해'],['아난티남해','경남 남해'],['리더스','경남 밀양'],['밀양','경남 밀양'],['밀양노벨','경남 밀양'],['밀양에스파크골프리 조트','경남 밀양'],['골프존카운티사천','경남 사천'],['삼삼','경남 사천'],['서경타니','경남 사천'],['다이아몬드','경남 양산'],['동부산','경남 양산'],['양산','경남 양산'],['양산동원로얄','경남 양산'],['에덴밸리','경남 양산'],['에이원','경남 양산'],['통도파인이스트','경남 양산'],['의령리온','경남 의령'],['의령친환경','경남 의령'],['진주','경남 진주'],['부곡','경남 창녕'],['힐마루CC창녕','경남 창녕'],['아라미르','경남 창원'],['용원','경남 창원'],['창원','경남 창원'],['통영동원로얄','경남 통영'],['골프존카운티경남','경남 함안'],['경남스카이뷰','경남 함양'],['아델스코트','경남 합천'],['대구','경북 경산'],['인터불고','경북 경산'],['가든','경북 경주'],['경주','경북 경주'],['경주신라','경북 경주'],['골프존카운티감포','경북 경주'],['디아너스','경북 경주'],['마우나오션','경북 경주'],['보문','경북 경주'],['서라벌','경북 경주'],['선리치','경북 경주'],['안강레전드','경북 경주'],['우리','경북 경주'],['이스트힐','경북 경주'],['힐스카이','경북 경주'],['고령오펠','경북 고령'],['고령유니밸리','경북 고령'],['대가야','경북 고령'],['마스터피스','경북 고령'],['골프존카운티구미','경북 구미'],['골프존카운티선산','경북 구미'],['구미','경북 구미'],['애플밸리','경북 김천'],['포도','경북 김천'],['문경','경북 문경'],['뉴스프링빌2','경북 상주'],['블루원상주','경북 상주'],['남안동','경북 안동'],['안동레이크','경북 안동'],['안동리버힐','경북 안동'],['오션비치','경북 영덕'],['시엘','경북 영천'],['오션힐스영천','경북 영천'],['오펠','경북 영천'],['청통','경북 영천'],['한맥','경북 예천'],['울진마린','경북 울진'],['엠스클럽의성','경북 의성'],['파라지오','경북 의성'],['그레이스','경북 청도'],['오션힐스청도','경북 청도'],['펜타뷰','경북 청도'],['가산','경북 칠곡'],['세븐밸리','경북 칠곡'],['칠곡아이위시','경북 칠곡'],['파미힐스','경북 칠곡'],['오션힐스포항','경북 포항'],['청하이스턴','경북 포항'],['포항','경북 포항'],['광산','광주 광산'],['어등산','광주 광산'],['빛고을','광주 남'],['구니','대구 군위'],['군위오펠','대구 군위'],['이지스카이','대구 군위'],['냉천','대구 달성'],['팔공','대구 동'],['대덕연구단지','대전 유성'],['유성','대전 유성'],['한미르대덕밸리','대전 유성'],['하이스트','부산 강서'],['해라','부산 강서'],['동래베네스트','부산 금정'],['부산','부산 금정'],['기장동원로얄','부산 기장'],['베이사이드','부산 기장'],['스톤게이트','부산 기장'],['아시아드','부산 기장'],['해운대','부산 기장'],['해운대비치 골프앤리조트','부산 기장'],['인서울27','서울 강서'],['세종레이캐슬','세종 세종'],['세종에머슨','세종 세종'],['세종필드','세종 세종'],['베이스타즈','울산 북'],['골드그린','울산 울주'],['골프존카운티더골프','울산 울주'],['보라','울산 울주'],['오르비스','울산 울주'],['울산','울산 울주'],['강화웰빙','인천 강화'],['유니아일랜드','인천 강화'],['드림파크','인천 서'],['베어즈베스트청라','인천 서'],['인천국제','인천 서'],['인천그랜드','인천 서'],['골프존카운티송도','인천 연수'],['송도','인천 연수'],['잭니클라우스 골프클럽코리아','인천 연수'],['베르힐영종','인천 중'],['오렌지듄스영종','인천 중'],['원더클럽 클럽72','인천 중'],['다산베아채','전남 강진'],['광주','전남 곡성'],['르오네뜨','전남 곡성'],['옥과기안','전남 곡성'],['광양','전남 광양'],['골드레이크','전남 나주'],['나주','전남 나주'],['나주힐스','전남 나주'],['해피니스','전남 나주'],['담양레이나','전남 담양'],['죽향','전남 담양'],['창평','전남 담양'],['무안','전남 무안'],['클린밸리','전남 무안'],['보성','전남 보성'],['보성에덴','전남 보성'],['골프존카운티순천','전남 순천'],['순천','전남 순천'],['순천부영','전남 순천'],['파인힐스','전남 순천'],['포라이즌','전남 순천'],['디오션','전남 여수'],['세이지우드CC 여수경도','전남 여수'],['여수시티파크','전남 여수'],['에콜리안영광','전남 영광'],['웨스트오션','전남 영광'],['골프존카운티영암45','전남 영암'],['아크로','전남 영암'],['코스모스링스','전남 영암'],['백양우리','전남 장성'],['푸른솔장성','전남 장성'],['정남진 (JNJ)','전남 장흥'],['베르힐','전남 함평'],['함평엘리체','전남 함평'],['함평천지','전남 함평'],['솔라시도','전남 해남'],['오시아노','전남 해남'],['파인비치','전남 해남'],['무등산','전남 화순'],['조아밸리','전남 화순'],['화순','전남 화순'],['화순엘리체','전남 화순'],['고창','전북 고창'],['골프존카운티선운','전북 고창'],['석정힐','전북 고창'],['군산','전북 군산'],['김제스파힐스','전북 김제'],['더나인','전북 김제'],['아네스빌','전북 김제'],['에스페란사','전북 김제'],['골프존카운티드래곤','전북 남원'],['남원상록','전북 남원'],['골프존카운티무주','전북 무주'],['무주덕유산','전북 무주'],['금과','전북 순창'],['디케이레저','전북 순창'],['오케이','전북 완주'],['케이밸리','전북 완주'],['웅포컨트리클럽','전북 익산'],['익산','전북 익산'],['포세븐금강','전북 익산'],['전주샹그릴라','전북 임실'],['장수골프리조트','전북 장수'],['전주월드컵','전북 전주'],['내장산','전북 정읍'],['태인','전북 정읍'],['써미트','전북 진안'],['SK핀크스','제주 서귀포'],['나인브릿지','제주 서귀포'],['더클래식','제주 서귀포'],['동광주택 제주부영','제주 서귀포'],['롯데스카이힐제주','제주 서귀포'],['볼카노골프앤리조 트','제주 서귀포'],['사이프러스','제주 서귀포'],['샤인빌파크','제주 서귀포'],['서귀포팬텀골프앤리 조트','제주 서귀포'],['스프링데일','제주 서귀포'],['중문','제주 서귀포'],['캐슬렉스제주','제주 서귀포'],['테디벨리','제주 서귀포'],['핀크스','제주 서귀포'],['해비치(제주)','제주 서귀포'],['골프존카운티오라','제주 제주'],['그린필드','제주 제주'],['더시에나','제주 제주'],['라온','제주 제주'],['라헨느','제주 제주'],['블랙스톤','제주 제주'],['블랙스톤제주','제주 제주'],['아난티클럽제주','제주 제주'],['아덴힐','제주 제주'],['에버리스','제주 제주'],['에코랜드','제주 제주'],['엘리시안제주','제주 제주'],['크라운','제주 제주'],['타미우스','제주 제주'],['플라자CC제주','제주 제주'],['한라산','제주 제주'],['계룡산','충남 공주'],['골드리버','충남 공주'],['프린세스','충남 공주'],['에딘버러','충남 금산'],['더힐','충남 논산'],['아리스타','충남 논산'],['파나시아','충남 당진'],['파인스톤','충남 당진'],['플라밍고','충남 당진'],['보령베이스','충남 보령'],['에스앤골프리조트','충남 보령'],['롯데스카이힐 부여','충남 부여'],['백제','충남 부여'],['서산수','충남 서산'],['도고','충남 아산'],['에스지아름다운 골프&리조트','충남 아산'],['내포','충남 예산'],['골프존카운티 천안','충남 천안'],['마론','충남 천안'],['우정힐스','충남 천안'],['천안상록','충남 천안'],['골든베이','충남 태안'],['로얄링스1,2','충남 태안'],['솔라고 1,2','충남 태안'],['스톤비치','충남 태안'],['대호단양','충북 단양'],['속리산','충북 보은'],['클럽디보은','충북 보은'],['일라이트','충북 영동'],['감곡','충북 음성'],['레인보우힐스','충북 음성'],['모나크','충북 음성'],['썬밸리','충북 음성'],['음성 힐데스하임','충북 음성'],['젠스필드','충북 음성'],['진양밸리','충북 음성'],['코스카','충북 음성'],['에콜리안제천','충북 제천'],['킹즈락','충북 제천'],['블랙스톤벨포레','충북 증평'],['골프존카운티진천','충북 진천'],['골프존카운티화랑','충북 진천'],['아난티중앙','충북 진천'],['천룡','충북 진천'],['히든밸리','충북 진천'],['골드나인','충북 청주'],['그랜드','충북 청주'],['떼제베','충북 청주'],['세레니티','충북 청주'],['오창에딘버러','충북 청주'],['이븐데일','충북 청주'],['대영베이스','충북 충주'],['대영힐스','충북 충주'],['동촌','충북 충주'],['세일','충북 충주'],['센테리움','충북 충주'],['스타','충북 충주'],['시그너스','충북 충주'],['올데이골프앤리조트','충북 충주'],['올데이로얄포레','충북 충주'],['올데이임페리얼레이 크','충북 충주'],['일레븐','충북 충주'],['중원','충북 충주'],['킹스데일','충북 충주']];
 /* 해외 골프장 — 한글명, 영문명, 국가·도시 (검색은 세 가지 모두 대응) */
 const OVERSEAS=[['호라이즌힐스 골프앤컨트리클럽','Horizon Hills Golf & Country Club','말레이시아 조호바루',3],['포레스트시티 골프리조트','Forest City Golf Resort','말레이시아 조호바루',2],['엘스클럽 데사루코스트','Els Club Desaru Coast','말레이시아 조호바루',2],['세니봉 골프클럽','Senibong Golf Club','말레이시아 조호바루',2],['팜리조트 골프앤컨트리클럽','Palm Resort Golf & Country Club','말레이시아 조호바루',2],['풀라이스프링스 리조트','Pulai Springs Resort','말레이시아 조호바루',2],['스타힐 골프앤컨트리클럽','Starhill Golf & Country Club','말레이시아 조호바루',2],['탄중푸트리 골프리조트','Tanjong Puteri Golf Resort','말레이시아 조호바루'],['팜빌라 골프앤컨트리리조트','Palm Villa Golf & Country Resort','말레이시아 조호바루'],['오스틴하이츠 골프앤컨트리클럽','Austin Heights Golf & Country Club','말레이시아 조호바루'],['다이만18 골프클럽','Daiman 18 Golf Club','말레이시아 조호바루'],['폰데로사 골프앤컨트리클럽','Ponderosa Golf & Country Club','말레이시아 조호바루'],['임피안에마스 골프클럽','Impian Emas Golf Club','말레이시아 조호바루'],['암버튼코브 골프리조트','Amverton Cove Golf & Island Resort','말레이시아 조호바루'],['파시르구당 골프클럽','Pasir Gudang Golf Club','말레이시아 조호바루'],['쿠알라룸푸르 골프앤컨트리클럽','Kuala Lumpur Golf & Country Club','말레이시아 쿠알라룸푸르',1],['TPC 쿠알라룸푸르','TPC Kuala Lumpur','말레이시아 쿠알라룸푸르'],['사우자나 골프앤컨트리클럽','Saujana Golf & Country Club','말레이시아 쿠알라룸푸르'],['글렌마리 골프앤컨트리클럽','Glenmarie Golf & Country Club','말레이시아 쿠알라룸푸르'],['코타퍼마이 골프앤컨트리클럽','Kota Permai Golf & Country Club','말레이시아 쿠알라룸푸르'],['마인즈 리조트 골프클럽','The Mines Resort & Golf Club','말레이시아 쿠알라룸푸르'],['숭가이롱 골프앤컨트리클럽','Sungai Long Golf & Country Club','말레이시아 쿠알라룸푸르'],['방기 골프리조트','Bangi Golf Resort','말레이시아 쿠알라룸푸르'],['템플러파크 컨트리클럽','Templer Park Country Club','말레이시아 쿠알라룸푸르'],['로열 셀랑고르 골프클럽','Royal Selangor Golf Club','말레이시아 쿠알라룸푸르'],['수방 내셔널 골프클럽','Subang National Golf Club','말레이시아 쿠알라룸푸르'],['닐라이 스프링스 골프앤컨트리클럽','Nilai Springs Golf & Country Club','말레이시아 닐라이'],['페낭 골프클럽','Penang Golf Club','말레이시아 페낭'],['부킷잠불 컨트리클럽','Bukit Jambul Country Club','말레이시아 페낭'],['엘스클럽 텔루크다타이','Els Club Teluk Datai','말레이시아 랑카위'],['구눙라야 골프리조트','Gunung Raya Golf Resort','말레이시아 랑카위'],['센토사 골프클럽','Sentosa Golf Club','싱가포르 센토사'],['라구나 내셔널 골프앤컨트리클럽','Laguna National Golf & Country Club','싱가포르'],['마리나베이 골프코스','Marina Bay Golf Course','싱가포르'],['싱가포르 아일랜드 컨트리클럽','Singapore Island Country Club','싱가포르'],['타나메라 컨트리클럽','Tanah Merah Country Club','싱가포르'],['오키드 컨트리클럽','Orchid Country Club','싱가포르'],['케펠 클럽','Keppel Club','싱가포르'],['NSRCC 골프클럽','National Service Resort & Country Club','싱가포르'],['빈펄 골프 나트랑','Vinpearl Golf Nha Trang','베트남 나트랑',1],['KN 골프링크스 깜라인','KN Golf Links Cam Ranh','베트남 나트랑'],['다이아몬드베이 골프앤빌라','Diamond Bay Golf & Villas','베트남 나트랑'],['BRG 다낭 골프리조트','BRG Da Nang Golf Resort','베트남 다낭',1],['몽고메리 링크스','Montgomerie Links','베트남 다낭'],['호이아나 쇼어스 골프클럽','Hoiana Shores Golf Club','베트남 다낭'],['바나힐스 골프클럽','Ba Na Hills Golf Club','베트남 다낭'],['빈펄 골프 남호이안','Vinpearl Golf Nam Hoi An','베트남 다낭'],['라구나 랑코 골프클럽','Laguna Lang Co Golf Club','베트남 다낭'],['킹스아일랜드 골프리조트','Kings Island Golf Resort','베트남 하노이'],['반찌 골프클럽','Van Tri Golf Club','베트남 하노이'],['스카이레이크 리조트앤골프클럽','Sky Lake Resort & Golf Club','베트남 하노이'],['롱비엔 골프코스','Long Bien Golf Course','베트남 하노이'],['피닉스 골프리조트','Phoenix Golf Resort','베트남 하노이'],['FLC 골프클럽 하롱','FLC Golf Club Ha Long','베트남 하롱'],['빈펄 골프 푸꾸옥','Vinpearl Golf Phu Quoc','베트남 푸꾸옥'],['에스쿠리 붕바우 골프','Eschuri Vung Bau Golf','베트남 푸꾸옥'],['탄손냇 골프코스','Tan Son Nhat Golf Course','베트남 호치민'],['베트남 골프앤컨트리클럽','Vietnam Golf & Country Club','베트남 호치민'],['송베 골프리조트','Song Be Golf Resort','베트남 호치민'],['트윈도브스 골프클럽','Twin Doves Golf Club','베트남 호치민'],['타이 컨트리클럽','Thai Country Club','태국 방콕'],['알파인 골프앤스포츠클럽','Alpine Golf & Sports Club','태국 방콕'],['니칸티 골프클럽','Nikanti Golf Club','태국 방콕'],['아마타스프링 컨트리클럽','Amata Spring Country Club','태국 방콕'],['무앙깨오 골프코스','Muang Kaew Golf Course','태국 방콕'],['리버데일 골프클럽','Riverdale Golf Club','태국 방콕'],['서밋 윈드밀 골프클럽','Summit Windmill Golf Club','태국 방콕'],['람루까 컨트리클럽','Lam Luk Ka Country Club','태국 방콕'],['방콕 골프클럽','Bangkok Golf Club','태국 방콕'],['시암 컨트리클럽','Siam Country Club','태국 파타야'],['람차방 인터내셔널 컨트리클럽','Laem Chabang International Country Club','태국 파타야'],['치찬 골프리조트','Chee Chan Golf Resort','태국 파타야'],['피닉스골드 골프앤컨트리클럽','Phoenix Gold Golf & Country Club','태국 파타야'],['부라파 골프클럽','Burapha Golf Club','태국 파타야'],['카오케오 컨트리클럽','Khao Kheow Country Club','태국 파타야'],['알파인 골프리조트 치앙마이','Alpine Golf Resort Chiang Mai','태국 치앙마이'],['치앙마이 하이랜즈','Chiang Mai Highlands Golf & Spa Resort','태국 치앙마이'],['서밋 그린밸리 치앙마이','Summit Green Valley Chiang Mai','태국 치앙마이'],['매조 골프클럽','Mae Jo Golf Club','태국 치앙마이'],['로열 치앙마이 골프리조트','Royal Chiang Mai Golf Resort','태국 치앙마이'],['블루캐년 컨트리클럽','Blue Canyon Country Club','태국 푸켓'],['레드마운틴 골프클럽','Red Mountain Golf Club','태국 푸켓'],['록팜 골프클럽','Loch Palm Golf Club','태국 푸켓'],['라구나 골프 푸켓','Laguna Golf Phuket','태국 푸켓'],['미션힐스 푸켓','Mission Hills Phuket Golf Resort','태국 푸켓'],['더클래식 골프클럽','The Classic Golf Club','일본 후쿠오카',1],['케야 골프클럽','Keya Golf Club','일본 후쿠오카'],['후쿠오카 센추리 골프클럽','Fukuoka Century Golf Club','일본 후쿠오카'],['피닉스 컨트리클럽','Phoenix Country Club','일본 미야자키'],['미야자키 컨트리클럽','Miyazaki Country Club','일본 미야자키'],['톰 왓슨 골프코스','Tom Watson Golf Course','일본 미야자키'],['아타 테라스 골프리조트','The Atta Terrace Golf Resort','일본 오키나와'],['츄라 오차드 골프클럽','Chura Orchard Golf Club','일본 오키나와'],['류큐 골프클럽','Ryukyu Golf Club','일본 오키나와'],['카누차 베이 골프클럽','Kanucha Bay Golf Club','일본 오키나와'],['오키나와 카리유시 비치 골프','Kariyushi Beach Resort Golf Course','일본 오키나와'],['니돔 클래식 코스','Nidom Classic Course','일본 홋카이도'],['더 노스 컨트리 골프클럽','The North Country Golf Club','일본 홋카이도'],['루스쓰 골프 리조트','Rusutsu Golf Resort','일본 홋카이도'],['삿포로 골프클럽','Sapporo Golf Club','일본 홋카이도'],['카츠라 골프클럽','Katsura Golf Club','일본 홋카이도'],['홋카이도 클래식 골프클럽','Hokkaido Classic Golf Club','일본 홋카이도'],['히로노 골프클럽','Hirono Golf Club','일본 간사이 효고'],['나루오 골프클럽','Naruo Golf Club','일본 간사이 오사카'],['오사카 골프클럽','Osaka Golf Club','일본 간사이 오사카'],['고베 골프클럽','Kobe Golf Club','일본 간사이 효고'],['다이아몬드 골프클럽 간사이','Diamond Golf Club','일본 간사이 교토'],['가스미가세키 컨트리클럽','Kasumigaseki Country Club','일본 간토 사이타마'],['도쿄 골프클럽','Tokyo Golf Club','일본 간토 사이타마'],['요코하마 컨트리클럽','Yokohama Country Club','일본 간토 가나가와'],['카루이자와72 골프','Karuizawa 72 Golf','일본 간토 나가노'],['소데가우라 컨트리클럽','Sodegaura Country Club','일본 간토 치바'],['나리타 골프클럽','Narita Golf Club','일본 간토 치바'],['카팔루아 플랜테이션 코스','Kapalua Plantation Course','미국 하와이 마우이',1],['카팔루아 베이 코스','Kapalua Bay Course','미국 하와이 마우이'],['와이알레 컨트리클럽','Waialae Country Club','미국 하와이 호놀룰루'],['코올리나 골프클럽','Ko Olina Golf Club','미국 하와이 오아후'],['터틀베이 팔머 코스','Turtle Bay Palmer Course','미국 하와이 오아후'],['마우나케아 골프코스','Mauna Kea Golf Course','미국 하와이 빅아일랜드'],['후알랄라이 골프클럽','Hualalai Golf Club','미국 하와이 빅아일랜드'],['포이푸베이 골프코스','Poipu Bay Golf Course','미국 하와이 카우아이'],['프린스빌 마카이 골프클럽','Princeville Makai Golf Club','미국 하와이 카우아이'],['와일레아 골드 코스','Wailea Golf Club Gold Course','미국 하와이 마우이'],['카아나팔리 로열 코스','Kaanapali Royal Course','미국 하와이 마우이'],['페블비치 골프링크스','Pebble Beach Golf Links','미국 캘리포니아'],['스파이글라스 힐','Spyglass Hill Golf Course','미국 캘리포니아'],['토리파인스 사우스','Torrey Pines Golf Course','미국 캘리포니아'],['TPC 소그래스','TPC Sawgrass','미국 플로리다'],['오거스타 내셔널','Augusta National Golf Club','미국 조지아'],['베스페이지 블랙','Bethpage Black','미국 뉴욕'],['파인허스트 2번','Pinehurst No.2','미국 노스캐롤라이나'],['섀도크릭','Shadow Creek Golf Course','미국 네바다'],['리비에라 컨트리클럽','Riviera Country Club','미국 캘리포니아'],['체임버스베이','Chambers Bay Golf Course','미국 워싱턴'],['밴던 듄스','Bandon Dunes Golf Resort','미국 오리건'],['위슬링 스트레이츠','Whistling Straits','미국 위스콘신'],['TPC 스코츠데일','TPC Scottsdale','미국 애리조나'],['온워드 탈로포포 골프클럽','Onward Talofofo Golf Club','괌 탈로포포'],['레오팰리스 리조트 컨트리클럽','Leo Palace Resort Country Club','괌'],['컨트리클럽 오브 더 퍼시픽','Country Club of the Pacific','괌'],['윈드워드힐스 골프클럽','Windward Hills Golf Club','괌'],['괌 인터내셔널 컨트리클럽','Guam International Country Club','괌'],['라올라오 베이 골프앤리조트','Lao Lao Bay Golf & Resort','사이판'],['킹피셔 골프링크스','Kingfisher Golf Links','사이판'],['코럴 오션 포인트','Coral Ocean Point Golf Resort','사이판'],['왁왁 골프앤컨트리클럽','Wack Wack Golf & Country Club','필리핀 마닐라'],['마닐라 골프앤컨트리클럽','Manila Golf & Country Club','필리핀 마닐라'],['세부 컨트리클럽','Cebu Country Club','필리핀 세부'],['알타비스타 골프앤컨트리클럽','Alta Vista Golf & Country Club','필리핀 세부'],['샹그릴라 막탄 골프클럽','Shangri-La Mactan Golf Club','필리핀 세부'],['미모사 플러스 골프코스','Mimosa Plus Golf Course','필리핀 클락'],['페어웨이즈 앤 블루워터','Fairways & Bluewater Boracay','필리핀 보라카이']];
-const DRV_KEY='pinhunter.harang.driver.v1', DRV_MAX=60;
-let drv=drvLoad(), gpsWatchId=null, gpsLive=null, gpsMsg='', gpsErr='';
-
-function drvBlank(){return {v:1,records:[],tee:null,ball:null,pin:null,draft:{club:'D',date:today(),memo:'',manual:'',unit:'m'}}}
+/* ---------- 위치 도우미 (홀 기록 02 · GPS 티샷 거리에서 사용) ---------- */
 function drvPoint(p){return (p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))?{lat:p.lat,lng:p.lng,acc:Number.isFinite(p.acc)?Math.round(p.acc*10)/10:null,ts:Number.isFinite(p.ts)?p.ts:Date.now()}:null}
-function drvLoad(){
-  const d=drvBlank();let x=null;
-  try{const raw=localStorage.getItem(DRV_KEY);x=raw?JSON.parse(raw):null}catch(e){x=null}
-  if(!x||typeof x!=='object')return d;
-  if(Array.isArray(x.records))d.records=x.records.filter(r=>r&&typeof r.date==='string'&&Number.isFinite(r.distM)&&r.distM>0&&r.distM<=1000).map(r=>({id:typeof r.id==='string'?r.id:uid(),date:r.date,club:typeof r.club==='string'&&r.club?r.club:'D',distM:Math.round(r.distM*10)/10,memo:typeof r.memo==='string'?r.memo:'',method:r.method==='manual'?'manual':'gps',acc:Number.isFinite(r.acc)?Math.round(r.acc):null,ts:Number.isFinite(r.ts)?r.ts:null})).slice(0,DRV_MAX);
-  for(const k of ['tee','ball','pin'])d[k]=drvPoint(x[k]);
-  if(x.draft&&typeof x.draft==='object'){const g=x.draft;d.draft.club=typeof g.club==='string'&&g.club?g.club:'D';d.draft.date=/^\d{4}-\d{2}-\d{2}$/.test(g.date||'')?g.date:today();d.draft.memo=typeof g.memo==='string'?g.memo:'';d.draft.manual=typeof g.manual==='string'||typeof g.manual==='number'?String(g.manual):'';d.draft.unit=g.unit==='yd'?'yd':'m'}
-  return d;
-}
-function drvPersist(silent){
-  try{localStorage.setItem(DRV_KEY,JSON.stringify(drv));return true}
-  catch(e){if(!silent)notify('비거리 기록을 기기에 저장하지 못했습니다.');return false}
-}
 function haversineM(a,b){const R=6371000,rad=Math.PI/180,dl=(b.lat-a.lat)*rad,dn=(b.lng-a.lng)*rad,s1=Math.sin(dl/2),s2=Math.sin(dn/2),q=s1*s1+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*s2*s2;return 2*R*Math.asin(Math.min(1,Math.sqrt(q)))}
-const mToYd=m=>m*1.0936133;
 const gpsTime=ts=>{const d=new Date(ts||Date.now());return [d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':')};
 function gpsGet(){
   return new Promise((resolve,reject)=>{
@@ -425,135 +395,6 @@ function gpsErrText(err){
   if(!navigator.geolocation)return '이 브라우저는 위치 기능을 지원하지 않습니다.';
   return '위치를 가져오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 }
-function gpsStop(){if(gpsWatchId!=null&&navigator.geolocation){try{navigator.geolocation.clearWatch(gpsWatchId)}catch(e){}}gpsWatchId=null}
-function gpsSetLive(pos){
-  const p=drvPoint({lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy,ts:Date.now()});
-  if(!p)return;gpsLive=p;updateGpsLive();
-}
-function updateGpsLive(){
-  if(!gpsLive)return;
-  const put=(k,v)=>{document.querySelectorAll('[data-glive="'+k+'"]').forEach(el=>{el.textContent=v})};
-  put('acc',gpsLive.acc==null?'—':'±'+Math.round(gpsLive.acc)+'m');
-  put('pos',gpsLive.lat.toFixed(5)+' / '+gpsLive.lng.toFixed(5));
-  put('time','업데이트 '+gpsTime(gpsLive.ts));
-  if(drv.pin){const m=haversineM(gpsLive,drv.pin);put('pin',Math.round(m)+'m');put('pinyd',Math.round(mToYd(m))+'yd')}
-}
-function gpsTrack(on){
-  if(!on){gpsStop();gpsMsg='';gpsErr='';render();return}
-  if(!navigator.geolocation){gpsErr=gpsErrText({code:0});render();return}
-  gpsStop();gpsErr='';gpsMsg='';
-  try{
-    gpsWatchId=navigator.geolocation.watchPosition(
-      pos=>{gpsSetLive(pos)},
-      err=>{gpsErr=gpsErrText(err);gpsStop();render()},
-      {enableHighAccuracy:true,timeout:20000,maximumAge:1000}
-    );
-  }catch(e){gpsErr=gpsErrText({code:0});gpsStop()}
-  gpsMsg='위치 추적을 시작했습니다. 정확도가 ±10m 안으로 들어올 때까지 잠시 기다려 주세요.';
-  render();
-}
-function gpsOnce(){
-  gpsMsg='📍 현재 위치를 확인하는 중…';gpsErr='';render();
-  return gpsGet().then(pos=>{gpsSetLive(pos);gpsMsg='현재 위치를 확인했습니다 · 오차 ±'+Math.round(pos.coords.accuracy)+'m';render()})
-    .catch(err=>{gpsMsg='';gpsErr=gpsErrText(err);render()});
-}
-function gpsMark(kind){
-  const label=kind==='tee'?'티샷 위치':kind==='ball'?'도착 위치':'핀/목표 지점';
-  gpsMsg='📍 '+label+'을 확인하는 중…';gpsErr='';render();
-  return gpsGet().then(pos=>{
-    drv[kind]=drvPoint({lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy,ts:Date.now()});
-    gpsLive=drv[kind];
-    drvPersist(true);
-    gpsMsg=label+'을 찍었습니다 · 오차 ±'+Math.round(pos.coords.accuracy)+'m';
-    if(kind==='ball'&&drv.tee){const m=haversineM(drv.tee,drv.ball);gpsMsg+=' · 비거리 '+Math.round(m)+'m ('+Math.round(mToYd(m))+'yd)'}
-    render();
-  }).catch(err=>{gpsMsg='';gpsErr=gpsErrText(err);render()});
-}
-function drvMeasured(){return drv.tee&&drv.ball?haversineM(drv.tee,drv.ball):null}
-function drvStats(){
-  const rs=drv.records;if(!rs.length)return {n:0,avg:null,best:null,recent:null};
-  const ds=rs.map(r=>r.distM),recent=[...rs].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5);
-  return {n:ds.length,avg:ds.reduce((a,b)=>a+b,0)/ds.length,best:Math.max.apply(null,ds),recent:recent.length?recent.reduce((a,b)=>a+b.distM,0)/recent.length:null};
-}
-function drvSave(distM,method,acc){
-  const d=drv.draft;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')){notify('날짜를 입력하세요.');return}
-  if(!Number.isFinite(distM)||distM<=0){notify('거리를 확인하세요.');return}
-  if(distM>1000){notify('거리는 1,000m 이하로 입력하세요.');return}
-  drv.records.unshift({id:uid(),date:d.date,club:d.club||'D',distM:Math.round(distM*10)/10,memo:(d.memo||'').trim().slice(0,60),method,acc:Number.isFinite(acc)?Math.round(acc):null,ts:Date.now()});
-  if(drv.records.length>DRV_MAX)drv.records=drv.records.slice(0,DRV_MAX);
-  if(method==='gps'){drv.tee=null;drv.ball=null}
-  d.manual='';
-  const ok=drvPersist();
-  gpsMsg='';gpsErr='';
-  render();
-  notify(ok?'드라이버 '+Math.round(distM)+'m ('+Math.round(mToYd(distM))+'yd) 기록을 저장했습니다.':'화면에는 저장했지만 기기 저장에 실패했습니다.');
-  return ok;
-}
-function drvManualM(){
-  const v=Number(String(drv.draft.manual||'').replace(',','.'));
-  if(!Number.isFinite(v)||v<=0)return null;
-  return drv.draft.unit==='yd'?v/1.0936133:v;
-}
-function drvManualNote(){
-  const m=drvManualM();
-  if(m==null)return '숫자를 입력하고 저장을 누르면 기록에 추가됩니다.';
-  return Math.round(m*10)/10+'m · '+Math.round(mToYd(m))+'yd 로 저장됩니다.';
-}
-function gpsPage(){
-  const d=drv.draft, measured=drvMeasured(), st=drvStats(), pin=drv.pin, live=gpsLive, tracking=gpsWatchId!=null;
-  const pinNow=(live&&pin)?haversineM(live,pin):null;
-  const accNow=live?(live.acc==null?'—':'±'+Math.round(live.acc)+'m'):'—';
-  const posNow=live?live.lat.toFixed(5)+' / '+live.lng.toFixed(5):'—';
-  const timeNow=live?'업데이트 '+gpsTime(live.ts):'위치 확인 전';
-  const mark=(label,key)=>drv[key]?'<div class="gmark"><span>'+label+'</span><span>±'+Math.round(drv[key].acc||0)+'m · '+gpsTime(drv[key].ts)+'</span></div>':'';
-  const box=measured!=null
-    ? '<div class="gbox"><b>'+Math.round(measured)+'m</b><span>'+Math.round(mToYd(measured))+'yd</span></div>'
-    : '<div class="gbox none"><b>—</b><span>'+(drv.tee?'도착 위치를 찍으면 거리가 계산됩니다':'티샷 위치(출발)부터 찍어 주세요')+'</span></div>';
-  const recs=[...drv.records].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,20);
-  const list=recs.length?recs.map(r=>'<div class="history-item"><div style="min-width:0"><b>'+esc(r.date)+' · '+esc(r.club)+(r.method==='manual'?' <span class="tag">수동</span>':'')+'</b><span class="sub">'+esc(r.memo||'메모 없음')+(r.acc!=null?' · 오차 ±'+r.acc+'m':'')+'</span></div><div class="result">'+Math.round(r.distM)+'<div class="sub">m · '+Math.round(mToYd(r.distM))+'yd</div></div><button class="linklike danger-text" data-gact="del" data-v="'+esc(r.id)+'" aria-label="이 비거리 기록 삭제">삭제</button></div>').join(''):'<div class="empty">저장된 비거리 기록이 없습니다.</div>';
-  return title('GPS 거리 측정','<span class="tag">현재 위치 · 핀 거리</span>')
-  +card('<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">현재 위치</h3><span class="tag">'+(tracking?'추적 중':'정지')+'</span></div>'
-    +'<div class="grid g2">'
-    +'<div class="stat"><small>위치 오차</small><b data-glive="acc">'+esc(accNow)+'</b><em data-glive="time">'+esc(timeNow)+'</em></div>'
-    +'<div class="stat"><small>핀까지 거리</small><b data-glive="pin">'+(pinNow!=null?Math.round(pinNow)+'m':'—')+'</b><em data-glive="pinyd">'+(pinNow!=null?Math.round(mToYd(pinNow))+'yd':'목표 지점 필요')+'</em></div></div>'
-    +'<div class="ginfo"><span data-glive="pos">'+esc(posNow)+'</span> <span class="sub">위도 / 경도</span></div>'
-    +'<div class="row" style="margin-top:9px"><button class="btn '+(tracking?'soft':'primary')+'" data-gact="track">'+(tracking?'위치 추적 정지':'실시간 위치 추적 시작')+'</button><button class="btn" data-gact="once">한 번만 확인</button></div>'
-    +(gpsMsg?'<div class="ginfo">'+esc(gpsMsg)+'</div>':'')+(gpsErr?'<div class="ginfo warn">'+esc(gpsErr)+'</div>':'')
-    +'<div class="ginfo">GPS는 https 주소에서만 동작합니다. 실내·지하에서는 오차가 커지니 야외에서 정확도 ±15m 안으로 들어온 뒤 찍어 주세요.</div>')
-  +card('<h3>핀 · 목표 지점 거리</h3>'
-    +'<div class="gbox'+(pin?'':' none')+'"><b>'+(pinNow!=null?Math.round(pinNow)+'m':'—')+'</b><span>'+(pin?'지금 위치에서 목표까지'+(pinNow==null?' · 위치 추적을 켜면 실시간으로 바뀝니다':''):'목표 지점을 찍으면 거리를 보여 줍니다')+'</span></div>'
-    +'<div class="grow" style="margin-top:9px"><button class="btn '+(pin?'soft':'primary')+'" data-gact="mark" data-v="pin">'+(pin?'📌 목표 다시 찍기':'📌 목표 지점 찍기')+'</button><button class="btn" data-gact="clearPin"'+(pin?'':' disabled')+'>목표 지우기</button></div>'
-    +mark('목표','pin')
-    +'<div class="ginfo">목표를 찍은 뒤 「실시간 위치 추적」을 켜면 걸어가면서 핀까지 남은 거리가 계속 갱신됩니다.</div>')
-  +card('<h3>티샷 거리 · 드라이버 비거리</h3>'
-    +'<div class="hint">티샷 거리 GPS 측정은 <b>홀 기록 → 02 · 티샷 / 세컨드 샷</b>으로 옮겼습니다. 그 홀에서 출발·도착을 찍으면 「티샷 거리 (m)」 칸에 자동으로 채워지고, 다른 홀 기록과 섞이지 않습니다.</div>'
-    +'<div class="row" style="margin-top:10px"><button class="btn primary" data-act="tab" data-v="round">홀 기록으로 이동</button></div>'
-    +(drv.records.length?'<div class="sub" style="margin-top:9px">이전에 저장한 드라이버 비거리 기록 '+drv.records.length+'개는 기기 저장소에 그대로 보관되어 있습니다.</div>':'')
-    +'<div class="sub" style="margin-top:9px">모든 기록은 폰 기기 내부에만 저장되며 외부로 전송되지 않습니다.</div>');
-}
-$('main').addEventListener('click',e=>{
-  const b=e.target.closest('[data-gact]');
-  if(!b)return;
-  const act=b.dataset.gact,v=b.dataset.v;
-  if(act==='track'){gpsTrack(gpsWatchId==null);return}
-  if(act==='once'){gpsOnce();return}
-  if(act==='mark'){gpsMark(v==='ball'?'ball':v==='pin'?'pin':'tee');return}
-  if(act==='saveGps'){const m=drvMeasured();if(m==null){notify('출발·도착 위치를 먼저 찍어 주세요.');return}drvSave(m,'gps',(drv.tee.acc||0)+(drv.ball.acc||0));return}
-  if(act==='saveManual'){const m=drvManualM();if(m==null){notify('거리를 숫자로 입력하세요.');return}drvSave(m,'manual',null);return}
-  if(act==='reset'){drv.tee=null;drv.ball=null;drvPersist(true);gpsMsg='';gpsErr='';render();return}
-  if(act==='clearPin'){drv.pin=null;drvPersist(true);render();return}
-  if(act==='del'){if(!confirm('이 비거리 기록을 삭제할까요?'))return;drv.records=drv.records.filter(r=>r.id!==v);drvPersist();render();return}
-  if(act==='clearAll'){if(!confirm('저장된 드라이버 비거리 기록을 모두 삭제할까요? 되돌릴 수 없습니다.'))return;drv.records=[];drvPersist();render();notify('비거리 기록을 모두 지웠습니다.');return}
-});
-function gpsDraftField(el){
-  const k=el.dataset.gfield;if(!k)return;
-  drv.draft[k]=el.value;
-  drvPersist(true);
-  if(k==='manual'||k==='unit'){const note=document.querySelector('[data-gprev]');if(note)note.textContent=drvManualNote()}
-}
-$('main').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.gfield)gpsDraftField(e.target)});
-$('main').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.gfield)gpsDraftField(e.target)});
 
 /* ---------- 홀 기록 02 · GPS 티샷 거리 (V1.6) ---------- */
 let teeGpsBusy=null, teeGpsErr=null;

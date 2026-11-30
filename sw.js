@@ -1,5 +1,5 @@
 /* 골프 라운드 기록 - 앱 셸 캐시 서비스 워커 */
-const CACHE_NAME = 'golf-tracker-v16';
+const CACHE_NAME = 'golf-tracker-v17';
 const APP_SHELL = [
   './',
   './index.html',
