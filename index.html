@@ -597,7 +597,7 @@
   }
 
   function blankHole(par){
-    return {par:par, dir:null, land:null, on1:false, on2:false, on3:false, on4:false, drvDist:null, putts:null, rel:null};
+    return {par:par, dir:null, land:null, on1:false, on2:false, on3:false, on4:false, upDown:null, drvDist:null, putts:null, rel:null};
   }
 
   /* 온그린은 한 홀에 하나만 — 1온~4온 중 단일 선택(라디오) */
@@ -628,6 +628,7 @@
         on2: onPick === "on2",
         on3: onPick === "on3",
         on4: onPick === "on4",
+        upDown: (h.upDown === true || h.upDown === false) ? h.upDown : null,
         drvDist: (typeof h.drvDist==="number" && h.drvDist>0 && h.drvDist<=500) ? Math.round(h.drvDist) : null,
         putts: (typeof h.putts==="number" && h.putts>=0 && h.putts<=10) ? h.putts : null,
         rel: (typeof h.rel==="number" && h.rel>=-4 && h.rel<=10) ? h.rel : null
@@ -1021,6 +1022,14 @@
         '<div class="row5">'+puttHtml+'</div>'+
       '</div>'+
 
+      '<div class="card">'+
+        '<div class="card-h"><span>업&다운 (Up & Down)</span><span class="hint">'+(h.upDown===null?'미입력 · 다시 누르면 해제':(h.upDown?'성공':'실패'))+'</span></div>'+
+        '<div class="row2">'+
+          '<button class="big'+(h.upDown===true?' on':'')+'" data-act="updown" data-v="1">성공</button>'+
+          '<button class="big'+(h.upDown===false?' on':'')+'" data-act="updown" data-v="0">실패</button>'+
+        '</div>'+
+      '</div>'+
+
       '<div class="card score-card">'+
         '<div class="card-h"><span>홀 스코어 (파 대비)</span><span class="hint">파 '+h.par+' → '+(strokes===null?'-':strokes+'타')+'</span></div>'+
         '<div class="row4">'+scoreBtns+'</div>'+
@@ -1059,6 +1068,7 @@
       handleGpsAct(act, h); renderHole(); window.scrollTo(0, scrollY); return;
     }
     else if(act==="putts"){ var n = parseInt(v,10); h.putts = (h.putts===n) ? null : n; }
+    else if(act==="updown"){ var ud = (v === "1"); h.upDown = (h.upDown === ud) ? null : ud; }
     else if(act==="rel"){ var m = parseInt(v,10); h.rel = (h.rel===m) ? null : m; }
     else if(act==="relStep"){
       var d = parseInt(v,10);
@@ -1146,10 +1156,12 @@
     var dir = {left:0, center:0, right:0}, dirN = 0;
     var land = {fairway:0, rough:0, other:0}, landN = 0;
     var puttSum = 0, puttN = 0, on1 = 0, on2 = 0, on3 = 0, on4 = 0, onAny = 0, played = 0;
+    var upSucc = 0, upTries = 0;
     r.holes.forEach(function(h){
       if(h.dir){ dir[h.dir]++; dirN++; }
       if(h.land){ land[h.land]++; landN++; }
       if(h.putts!==null){ puttSum += h.putts; puttN++; }
+      if(h.upDown === true || h.upDown === false){ upTries++; if(h.upDown) upSucc++; }
       if(h.rel!==null){
         played++;
         if(h.on1) on1++;
@@ -1164,7 +1176,8 @@
     return {
       t: t, dir: dir, dirN: dirN, land: land, landN: landN,
       puttSum: puttSum, puttN: puttN, on1: on1, on2: on2, on3: on3, on4: on4,
-      onAny: onAny, played: played,
+      onAny: onAny, played: played, upSucc: upSucc, upTries: upTries,
+      upPct: pct(upSucc, upTries),
       fwPct: pct(land.fairway, landN),
       on1Pct: pct(on1, played), on2Pct: pct(on2, played),
       on3Pct: pct(on3, played), on4Pct: pct(on4, played),
@@ -1366,12 +1379,13 @@
     var st = computeStats(round);
     var dir = st.dir, dirN = st.dirN, land = st.land, landN = st.landN;
     var puttSum = st.puttSum, puttN = st.puttN, on1 = st.on1, on2 = st.on2, on3 = st.on3, on4 = st.on4, played = st.played;
+    var upSucc = st.upSucc, upTries = st.upTries, upPct = st.upPct;
 
     // 통계 탭 위에 지난 기록 선택(1~10게임)과 선택 평균을 먼저 보여 준다
     var selHtml = statsHistoryHtml();
     var curHead = '<div class="sech"><b>이번 라운드</b><span>홀 기록 탭에서 입력 중인 라운드</span></div>';
 
-    if(played===0 && dirN===0 && landN===0 && puttN===0){
+    if(played===0 && dirN===0 && landN===0 && puttN===0 && upTries===0){
       $("#statsBody").innerHTML = selHtml + curHead + '<div class="emptystate">아직 기록이 없습니다.<br>홀 기록 탭에서 방향·착지·퍼트·스코어를 입력하면<br>여기에 통계가 쌓입니다.</div>';
       return;
     }
@@ -1385,6 +1399,8 @@
           '<div class="sub">'+(land.fairway+land.rough+land.other)+'홀 중 '+land.fairway+'홀 안착</div></div>'+
         '<div class="statbox"><div class="k">평균 퍼트</div><div class="v">'+avgPutt.toFixed(1)+'<small>개</small></div>'+
           '<div class="sub">퍼트 기록 '+puttN+'홀 · 합계 '+puttSum+'</div></div>'+
+        '<div class="statbox"><div class="k">업&다운 성공률</div><div class="v">'+(upTries?upPct+'<small>%</small>':'-')+'</div>'+
+          '<div class="sub">'+(upTries?upTries+'회 시도 중 '+upSucc+'회 성공':'시도 기록 0회')+'</div></div>'+
         '<div class="statbox"><div class="k">1온 성공률</div><div class="v">'+on1Pct+'<small>%</small></div>'+
           '<div class="sub">완료 '+played+'홀 중 '+on1+'홀</div></div>'+
         '<div class="statbox"><div class="k">2온 성공률</div><div class="v">'+on2Pct+'<small>%</small></div>'+
@@ -1458,6 +1474,7 @@
       puttSum: 0, puttN: 0, rPuttSum: 0, rPuttN: 0,
       fw: 0, landN: 0,
       on1: 0, on2: 0, on3: 0, on4: 0, onAny: 0,
+      upSucc: 0, upTries: 0,
       par: { "3":{s:0,n:0}, "4":{s:0,n:0}, "5":{s:0,n:0} }
     };
     list.forEach(function(r){
@@ -1467,6 +1484,7 @@
       r.holes.forEach(function(h){
         if(h.land){ a.landN++; if(h.land === "fairway") a.fw++; }
         if(h.putts !== null){ a.puttN++; a.puttSum += h.putts; }
+        if(h.upDown === true || h.upDown === false){ a.upTries++; if(h.upDown) a.upSucc++; }
         if(h.rel !== null){
           var s = h.par + h.rel;
           a.played++; a.strokeSum += s;
@@ -1511,6 +1529,8 @@
           '<div class="sub">'+a.landN+'홀 중 '+a.fw+'홀 안착</div></div>'+
         '<div class="statbox"><div class="k">그린 적중률</div><div class="v">'+(onAnyPct===null?'-':onAnyPct)+'<small>%</small></div>'+
           '<div class="sub">'+a.played+'홀 중 '+a.onAny+'홀 온그린</div></div>'+
+        '<div class="statbox"><div class="k">업&다운 성공률</div><div class="v">'+(a.upTries?Math.round(a.upSucc/a.upTries*100)+'<small>%</small>':'-')+'</div>'+
+          '<div class="sub">'+(a.upTries?a.upTries+'회 시도 중 '+a.upSucc+'회 성공':'시도 기록 0회')+'</div></div>'+
       '</div>'+
       '<div class="avgsec-t">온그린 성공률 (완료 홀 기준)</div>'+
       '<div class="onrow">'+onRow+'</div>'+
