@@ -86,12 +86,12 @@
 .putpcts>div.one b{color:#176447}
 .putpcts>div.three{border-color:#efd2ce;background:#fdf3f1}
 .putpcts>div.three b{color:#af3934}
-.putpcts.cmp{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px;gap:5px}
-.putpcts.cmp>div{padding:4px 3px;border-radius:9px}
+.putpcts.cmp{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;gap:5px}
+.putpcts.cmp>div{padding:3px 3px;border-radius:9px}
 .putpcts.cmp small{font-size:9.5px}
 .putpcts.cmp b{font-size:14px;margin:1px 0 0}
 .putpcts.cmp em{display:none}
-.putrec{align-items:flex-start}
+.putrec{align-items:flex-start;padding:10px 0}
 .putrec .putck{margin-top:1px}
 .putrec-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .putrec-putts{font-size:15px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -100,7 +100,7 @@
 .putquick button{min-height:36px;border-radius:10px;border:1px solid #c8dbd0;background:#fff;color:#2f5445;font-size:11.5px;font-weight:800;padding:6px 2px;white-space:nowrap}
 .putquick button.on{background:#e3f1e8;border-color:#176447;color:#0f5c3b;box-shadow:inset 0 0 0 1px #176447}
 .putchart{display:flex;align-items:center;gap:8px;margin-top:11px}
-.putdonut{width:132px;height:132px;flex:0 0 auto;display:block}
+.putdonut{width:118px;height:118px;flex:0 0 auto;display:block}
 .putleg2{flex:1 1 auto;min-width:0;display:block}
 .putleg2>div{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #e0ebe4;font-size:12px;font-weight:800;color:#2f5445}
 .putleg2>div:last-child{border-bottom:0}
@@ -108,10 +108,10 @@
 .putleg2 span{flex:1 1 auto;min-width:0;white-space:nowrap}
 .putleg2 b{font-variant-numeric:tabular-nums;font-size:13px;font-weight:900;color:var(--deep)}
 .putmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
-.putmeta>div{background:#fff;border:1px solid #e0ebe4;border-radius:11px;padding:7px 8px;min-width:0}
+.putmeta>div{background:#fff;border:1px solid #e0ebe4;border-radius:11px;padding:6px 8px;min-width:0}
 .putmeta small{display:block;font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
-.putmeta b{display:block;font-size:15px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
-.putcap{font-size:10.5px;font-weight:750;color:#7b9186;margin-top:11px}
+.putmeta b{display:block;font-size:14px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+.putcap{font-size:10.5px;font-weight:750;color:#7b9186;margin-top:9px}
 .puttrend{width:100%;height:auto;display:block;margin-top:3px}
 </style>
 </head><body><div class="wrap"><header class="hero"><div class="hero-row"><div class="brand"><div class="mark">HR</div><div><h1>HARANG GOLF</h1><p>경기 · 훈련 기록 · V2.1</p></div></div><div class="pill" id="storageBadge">● 기기 저장</div></div></header><nav class="nav" id="nav" aria-label="주 메뉴"></nav><main id="main"></main><div class="footer">HARANG GOLF · v2.1 · 선수의 성장은 매일의 기록에서 시작된다.</div></div><div class="toast" id="toast" role="status"></div><input type="file" id="restoreFile" accept="application/json,.json" hidden>
@@ -396,7 +396,7 @@ function putterDonut(s){
 }
 /* 꺾은선: 게임별 홀당 평균 퍼트(putts/holes) 추세 */
 function putterTrend(games){
-  const W=320,H=176,L=24,R=8,T=12,B=26;
+  const W=320,H=152,L=24,R=8,T=10,B=24;
   const vals=games.map(g=>g.holes?g.putts/g.holes:null);
   const ys=vals.filter(v=>v!=null);
   const ymax=Math.max(3,Math.ceil(Math.max(0,...ys)));
