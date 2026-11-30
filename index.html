@@ -378,7 +378,7 @@ function putterSelStats(){
 function putterDonut(s){
   const cx=70,cy=70,R=52,W=24,C=2*Math.PI*R;
   const tot=(s.one+s.two+s.three)||0;
-  const segs=[['#48b83a',s.one,'#ffffff'],['#f08c00',s.two,'#ffffff'],['#c3cec7',s.three,'#45605a']];
+  const segs=[['#48b83a',s.one,'#ffffff'],['#f08c00',s.two,'#ffffff'],['#c3cec7',s.three,'#2f5445']];
   let acc=0; const parts=[];
   if(!tot)parts.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e4ece7" stroke-width="${W}"></circle>`);
   for(const [col,v,tc] of segs){
@@ -410,7 +410,7 @@ function putterTrend(games){
   const n=games.length,step=n>5?Math.ceil((n-1)/4):1,idxs=[];
   for(let i=0;i<n;i+=step)idxs.push(i);
   if(n&&idxs[idxs.length-1]!==n-1)idxs.push(n-1);
-  const xl=idxs.map(i=>`<text x="${px(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7b9186">${esc(String(games[i].date||'').slice(5).replace('-','.'))}</text>`).join('');
+  const xl=idxs.map(i=>`<text x="${px(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="9.5" font-weight="700" fill="#7b9186">${esc(String(games[i].date||'').slice(5).replace('-','.'))}</text>`).join('');
   return `<svg class="puttrend" viewBox="0 0 ${W} ${H}" role="img" aria-label="선택한 게임의 날짜별 홀당 평균 퍼트 추세">${grid.join('')}${line}${dots}${xl}</svg>`;
 }
 function putterBandStats(key){
