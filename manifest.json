@@ -1,6 +1,6 @@
 {
-  "name": "골프 라운드 기록",
-  "short_name": "골프기록",
+  "name": "랑골프",
+  "short_name": "랑골프",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
