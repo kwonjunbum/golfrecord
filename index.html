@@ -517,7 +517,7 @@ function gpsPage(){
     +'<div class="sub" style="margin-top:6px" data-gprev>'+esc(drvManualNote())+'</div>')
   +card('<h3>핀 · 목표 지점 거리</h3>'
     +'<div class="gbox'+(pin?'':' none')+'"><b>'+(pinNow!=null?Math.round(pinNow)+'m':'—')+'</b><span>'+(pin?'지금 위치에서 목표까지'+(pinNow==null?' · 위치 추적을 켜면 실시간으로 바뀝니다':''):'목표 지점을 찍으면 거리를 보여 줍니다')+'</span></div>'
-    +'<div class="grow" style="margin-top:9px"><button class="btn '+(pin?'soft':'primary')+'" data-gact="mark" data-v="pin">'+(pin?'📌 목표 다시 찍기':'📌 핀/목표 지점 찍기')+'</button><button class="btn" data-gact="clearPin"'+(pin?'':' disabled')+'>목표 지우기</button></div>'
+    +'<div class="grow" style="margin-top:9px"><button class="btn '+(pin?'soft':'primary')+'" data-gact="mark" data-v="pin">'+(pin?'📌 목표 다시 찍기':'📌 목표 지점 찍기')+'</button><button class="btn" data-gact="clearPin"'+(pin?'':' disabled')+'>목표 지우기</button></div>'
     +mark('목표','pin')
     +'<div class="ginfo">목표를 찍은 뒤 「실시간 위치 추적」을 켜면 걸어가면서 핀까지 남은 거리가 계속 갱신됩니다.</div>')
   +card('<div class="titlebar" style="margin:0 0 9px"><h3 style="margin:0">비거리 요약</h3><span class="sub">'+(st.n?'최근 '+st.n+'개':'기록 전')+'</span></div>'
