@@ -1208,12 +1208,12 @@
     var q = '<div class="qgrid">';
     for(var n=1;n<=10;n++){
       var on = pickActive(n);
-      q += '<button type="button" class="qgame'+(on?' on':'')+'" data-games="'+n+'" aria-pressed="'+(on?'true':'false')" aria-label="최근 '+n+'게임 통계">'+n+'게임</button>';
+      q += '<button type="button" class="qgame'+(on?' on':'')+'" data-games="'+n+'" aria-pressed="'+(on?'true':'false')+'" aria-label="최근 '+n+'게임 통계">'+n+'게임</button>';
     }
     q += '</div>';
     var allOn = allActive();
     q += '<div class="qmore">'+
-      '<button type="button" class="qall'+(allOn?' on':'')+'" data-games="all" aria-pressed="'+(allOn?'true':'false')">전체 '+sorted.length+'게임</button>'+
+      '<button type="button" class="qall'+(allOn?' on':'')+'" data-games="all" aria-pressed="'+(allOn?'true':'false')+'">전체 '+sorted.length+'게임</button>'+
       '<span class="qnum">'+
         '<input type="number" class="qnum-in" min="1" step="1" inputmode="numeric" value="'+(customN>0?customN:'')+'" placeholder="N" aria-label="최근 몇 게임 통계를 볼지 직접 입력">'+
         '<button type="button" class="qnumgo" data-games="custom">적용</button>'+
